@@ -7,14 +7,22 @@ export const projects = [
   {
     slug: "capteam",
     name: "CapTeam",
-    period: "2026.03 — 2026.08",
+    period: "2026.03 — 2026.11",
     /** mine: 내가 맡은 자리. 화면에서 강조한다. */
     team: [
       { label: "Frontend 1", mine: true },
       { label: "Backend 2", mine: false },
       { label: "AI 2", mine: false },
     ],
-    stack: ["React", "React Router", "Axios", "CSS Modules", "Zustand"],
+    stack: [
+      "React",
+      "React Router",
+      "Axios",
+      "CSS Modules",
+      "Zustand",
+      "WebSocket · STOMP",
+      "Firebase FCM",
+    ],
     image: "/images/projects/capteam.png",
     /**
      * 서비스 아키텍처 다이어그램. 있는 프로젝트만 해당 섹션이 나온다.

@@ -85,7 +85,7 @@
     "items": {
       "capteam": {
         "summary": "A service that connects student survey data to AI team recommendations, lets admins review, adjust, and approve the results, and carries them through to team operations.",
-        "role": "Team Lead · Planning · UI/UX · Frontend"
+        "role": "Team lead · Planning · Design · Frontend"
       }
     }
   },
@@ -116,10 +116,11 @@
     "capteam": {
       "problem": "Surveys alone could not reflect <b>a student's role, skill level and project experience at once.</b> Even after the teams were set, notices, logs, plans and chat lived in separate places, so <b>there was no way to see progress at a glance</b>.",
       "approach": [
-        "Feed survey data into AI team recommendations",
-        "Let an admin review the reasoning, swap members and approve",
-        "Connect the confirmed team and its tools to the student screens",
-        "Bring notices, logs, project plans and chat into one flow"
+        "Analyze each student's preferred career field, skills, implementation experience and collaboration style through a survey",
+        "Recommend AI-generated teams and team leader candidates by grade, considering role distribution, experience and collaboration style",
+        "Let teachers review assignment reasons, swap students or add conditions and request a new recommendation",
+        "Bring chat, notices, project plans and journals together for team work after assignments are confirmed",
+        "Track each team's project plan status and journal submissions in the admin view"
       ],
       "flow": [
         "Sign in",
@@ -136,7 +137,8 @@
           "items": [
             "Student and admin flows",
             "Sign-in, survey, team management, notices, logs, plans and chat screens",
-            "Loading, error and empty states"
+            "Loading, error and empty states",
+            "Displayed each student's trait scores at a glance with a Recharts radar chart"
           ],
           "desc": "Split the service into student and admin roles and designed the screen structure."
         },
@@ -156,7 +158,9 @@
             "Stored the jobId of each AI task",
             "Showed progress, success and failure by polling",
             "Blocked duplicate requests",
-            "Built the review, swap and approval flow"
+            "Built the review, swap and approval flow",
+            "Shared the job lock to prevent duplicate team creation",
+            "Added conditions to the prompt, regenerated teams, compared them with the previous result and allowed apply or cancel"
           ],
           "desc": "Tracked AI team creation on the screen and built the flow through to admin approval."
         },
@@ -165,9 +169,19 @@
           "items": [
             "Team chat over STOMP and WebSocket",
             "Sending, read state and unread badges",
-            "Checked mobile viewports and E2E scenarios"
+            "Checked mobile viewports and E2E scenarios",
+            "Consolidated separate student-side STOMP connections into one app-wide connection"
           ],
           "desc": "Built team chat on STOMP and WebSocket and verified it down to mobile."
+        },
+        {
+          "title": "FCM notifications and quality checks",
+          "desc": "Helped users catch notifications and checked screen behavior.",
+          "items": [
+            "Built a shared hook to register the FCM token on sign-in and remove it on sign-out",
+            "Handled journal deadlines, chat and notice alerts with toasts and background notifications",
+            "Checked key screens at 390, 412 and 768px and with E2E tests"
+          ]
         }
       ],
       "ai": "<b>The problem definition, service flow and screen design were my own work.</b> In later implementation and maintenance <b>I relied heavily on Codex,</b> and checked what it produced in the browser, in Console and Network, and through builds, lint, E2E and mobile viewports.",
@@ -204,18 +218,17 @@
           ]
         },
         {
-          "title": "UI and accessibility warnings found through E2E",
-          "situation": "Walking teacher and student flows at 390, 412 and 768px surfaced nested list items, duplicate React keys and horizontal overflow on mobile.",
-          "task": "I had to clear warnings that do not look like bugs, and verify the permission, empty and exception flows again.",
+          "title": "Race condition when switching chat channels",
+          "situation": "When switching chat channels quickly, a late response from the previous channel overwrote the new channel's messages, showing a different room's conversation.",
+          "task": "Responses from earlier requests had to be kept out of the current view after a channel change.",
           "action": [
-            "Rewrote the notice list as ul → li → link",
-            "Applied React keys based on team and order",
-            "Checked wrong sign-in, protected routes, survey completion, log time guards and empty input validation",
-            "Re-checked horizontal overflow on mobile and Console warnings"
+            "Added ignore flags to useChatMessages and useAdminChatMessages",
+            "Ignored responses from previous requests in effect cleanup when the channel changed",
+            "Applied the same check to read receipts, errors and loading state"
           ],
           "outcome": [
-            "Overflow and React warnings gone on the screens I tested",
-            "A verification pass covering access, empty states and exceptions"
+            "Stopped messages from different channels appearing together",
+            "Kept only the current room's messages visible during rapid switches"
           ]
         }
       ],
@@ -265,7 +278,7 @@
         "label": "Head of sports, student council"
       },
       "capteam": {
-        "period": "2026.03 — 2026.08",
+        "period": "2026.03 — 2026.11",
         "label": "Grand prize, school capstone project · CapTeam"
       },
       "hackathon": {
