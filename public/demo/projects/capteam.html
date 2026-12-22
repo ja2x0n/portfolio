@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapTeam | Heo Jae Won</title>
+  <meta name="description" content="CapTeam: a school app for making project teams with AI and live chat.">
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='%23fff'%3EH%3C/text%3E%3C/svg%3E"
+  >
+  <link rel="stylesheet" href="/demo/style.css">
+  <script src="/demo/script.js" defer></script>
+</head>
+<body id="top">
+  <a href="#main-content" class="skip-link visually-hidden">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="/demo/index.html" class="wordmark">Heo Jae Won</a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="/demo/index.html#about" class="nav-link"><span class="link-roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+          <li><a href="/demo/index.html#values" class="nav-link"><span class="link-roll"><span>Values</span><span aria-hidden="true">Values</span></span></a></li>
+          <li><a href="/demo/index.html#stack" class="nav-link"><span class="link-roll"><span>Stack</span><span aria-hidden="true">Stack</span></span></a></li>
+          <li><a href="/demo/index.html#projects" class="nav-link" aria-current="location"><span class="link-roll"><span>Projects</span><span aria-hidden="true">Projects</span></span></a></li>
+          <li><a href="/demo/index.html#experience" class="nav-link"><span class="link-roll"><span>Awards</span><span aria-hidden="true">Awards</span></span></a></li>
+          <li><a href="/demo/index.html#contact" class="nav-link"><span class="link-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+        </ul>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" id="theme-toggle" class="control-btn theme-btn" aria-label="Switch to dark mode">
+          <span class="theme-icons" aria-hidden="true">
+            <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="main-content" class="detail-main">
+    <article class="detail-article">
+      <div class="detail-top">
+        <a href="/demo/index.html#projects" class="hover-btn ghost reverse">
+          <span class="btn-label"><span>Back to projects</span><span aria-hidden="true">Back to projects</span></span>
+          <span class="btn-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+          </span>
+        </a>
+      </div>
+
+      <header class="detail-hero">
+        <div class="detail-media">
+          <img src="/demo/assets/capteam.png" alt="CapTeam web app preview" width="1666" height="938">
+        </div>
+        <div class="detail-hero-info">
+          <div>
+            <div class="detail-head">
+              <h1 class="detail-name">CapTeam</h1>
+              <p class="detail-award">1st Place · Grand Prize</p>
+            </div>
+            <p class="detail-summary">
+              A school app for making project teams. AI suggests teams, and everyone chats in one place.
+            </p>
+          </div>
+          <ul class="detail-links">
+            <li>
+              <a href="https://github.com/ja2x0n/CapTeam-Frontend" class="hover-btn on-photo" target="_blank" rel="noopener noreferrer">
+                <span class="btn-label"><span>GitHub</span><span aria-hidden="true">GitHub</span></span>
+                <span class="btn-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </header>
+
+      <section class="detail-cover" aria-label="Project info">
+        <dl class="detail-meta">
+          <div>
+            <dt>Period</dt>
+            <dd>2026.03 — 2026.11</dd>
+          </div>
+          <div>
+            <dt>Team</dt>
+            <dd class="detail-team">
+              <span data-mine="true">Frontend 1 (Me)</span>
+              <span>Backend 2</span>
+              <span>AI 2</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd>Team Lead · Design · Frontend</dd>
+          </div>
+          <div>
+            <dt>Key Strengths</dt>
+            <dd>User Speed · Ownership · Root Cause Debugging</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>
+              <ul class="tech-tags">
+                <li>React</li>
+                <li>Zustand</li>
+                <li>Axios</li>
+                <li>WebSocket</li>
+                <li>FCM</li>
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">Impact &amp; Metrics</h2>
+        <div class="detail-impact">
+          <ul class="project-metrics" aria-label="CapTeam measured outcomes">
+            <li>
+              <strong>59 + 2 people</strong>
+              <span>59 students · 2 teachers at school</span>
+            </li>
+            <li>
+              <strong>3 min → instant</strong>
+              <span>Wait before 1st team shows</span>
+            </li>
+            <li>
+              <strong>2 → 1 requests</strong>
+              <span>Summary API calls per screen load</span>
+            </li>
+          </ul>
+          <ul class="detail-list">
+            <li>Showed <b>N of M</b> live AI team progress and restored saved jobs after page reload.</li>
+            <li>Merged separate student chat connections into <b>1 shared WebSocket</b> with read counts and FCM alerts.</li>
+            <li>Checked login, error states, and <b>390 / 412 / 768 px</b> viewports with Playwright E2E tests.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">The Problem</h2>
+        <p class="detail-body">
+          Making project teams at school was hard. Notices, plans, and chats were in <b>too many different apps</b>, so teachers could not see progress easily.
+        </p>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">How It Works</h2>
+        <div>
+          <ul class="detail-list">
+            <li>Students fill out a short form about their skills.</li>
+            <li>AI suggests good teams for the teacher.</li>
+            <li>Teachers check, swap students, and start the teams.</li>
+            <li>Teams talk, read notices, and write logs in one app.</li>
+          </ul>
+          <ol class="detail-steps">
+            <li>Login</li>
+            <li>Survey</li>
+            <li>AI Match</li>
+            <li>Teacher Check</li>
+            <li>Team Chat</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">Architecture</h2>
+        <div>
+          <figure class="detail-figure">
+            <div class="detail-figure-scroll">
+              <img
+                class="detail-diagram"
+                src="/demo/assets/capteam-architecture.png"
+                alt="CapTeam architecture connecting React, Spring Boot, MySQL, S3, and FastAPI"
+                width="1693"
+                height="929"
+                loading="lazy"
+              >
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">What I Did</h2>
+        <div class="detail-groups">
+          <div>
+            <h3 class="detail-group-title">Pages &amp; Login</h3>
+            <ul class="detail-list">
+              <li>Made separate pages for teachers and students.</li>
+              <li>Added clean loading and error screens.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="detail-group-title">AI Team Screen</h3>
+            <ul class="detail-list">
+              <li>Showed live progress while AI makes teams.</li>
+              <li>Blocked double clicks so jobs run only once.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="detail-group-title">Chat &amp; Alerts</h3>
+            <ul class="detail-list">
+              <li>Built real-time chat with read counts.</li>
+              <li>Added screen push alerts for new messages.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="detail-group-title">Real Testing</h3>
+            <ul class="detail-list">
+              <li>Tested on phone and tablet screen sizes.</li>
+              <li>Shared with 59 students and 2 teachers at school.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">Problem &amp; Fix</h2>
+        <div class="troubles">
+          <details class="trouble" open>
+            <summary class="trouble-head">
+              <span class="trouble-num">01</span>
+              <span>3-minute wait when making teams</span>
+              <svg class="trouble-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </summary>
+            <dl class="star-list">
+              <div>
+                <dt data-star="situation">Problem</dt>
+                <dd>Users waited 3 minutes to see any team, and refreshing lost the screen.</dd>
+              </div>
+              <div>
+                <dt data-star="action">Fix</dt>
+                <dd>Saved the task ID and showed the first team as soon as it was ready.</dd>
+              </div>
+              <div>
+                <dt data-star="outcome">Result</dt>
+                <dd>Wait time dropped from 3 minutes to instant.</dd>
+              </div>
+            </dl>
+          </details>
+
+          <details class="trouble">
+            <summary class="trouble-head">
+              <span class="trouble-num">02</span>
+              <span>Too many extra server calls</span>
+              <svg class="trouble-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </summary>
+            <dl class="star-list">
+              <div>
+                <dt data-star="situation">Problem</dt>
+                <dd>The same data loaded twice every time the user changed pages.</dd>
+              </div>
+              <div>
+                <dt data-star="action">Fix</dt>
+                <dd>Saved recent data briefly and used live updates instead.</dd>
+              </div>
+              <div>
+                <dt data-star="outcome">Result</dt>
+                <dd>Cut extra server calls in half (2 → 1).</dd>
+              </div>
+            </dl>
+          </details>
+
+          <details class="trouble">
+            <summary class="trouble-head">
+              <span class="trouble-num">03</span>
+              <span>Wrong messages when switching chat rooms fast</span>
+              <svg class="trouble-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </summary>
+            <dl class="star-list">
+              <div>
+                <dt data-star="situation">Problem</dt>
+                <dd>When switching chat rooms quickly, a slow reply from the old room appeared in the new room.</dd>
+              </div>
+              <div>
+                <dt data-star="action">Fix</dt>
+                <dd>Added ignore checks on room change so late replies from old rooms are dropped.</dd>
+              </div>
+              <div>
+                <dt data-star="outcome">Result</dt>
+                <dd>Only the current room's messages and read counts show, even during fast clicks.</dd>
+              </div>
+            </dl>
+          </details>
+        </div>
+      </section>
+
+      <section class="detail-section reveal">
+        <h2 class="detail-title">What I Learned</h2>
+        <ul class="detail-list">
+          <li>Fast screens and fewer server calls both matter as more users join the service.</li>
+          <li>Even with AI coding tools, testing real user flows and owning quality stays my job.</li>
+          <li>In the later part, I used AI (Codex) a lot. I checked the results myself.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="detail-bottom" aria-label="Project navigation">
+      <a href="/demo/index.html#projects" class="hover-btn ghost reverse">
+        <span class="btn-label"><span>Back to projects</span><span aria-hidden="true">Back to projects</span></span>
+        <span class="btn-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+        </span>
+      </a>
+
+      <a href="/demo/projects/focuson.html" class="hover-btn secondary">
+        <span class="btn-label"><span>Next · FocusOn</span><span aria-hidden="true">Next · FocusOn</span></span>
+        <span class="btn-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <p class="footer-name">Heo Jae Won</p>
+          <p class="footer-note">Simple screens. Real users. Tested to the end.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/demo/index.html#about">About</a>
+          <a href="/demo/index.html#stack">Stack</a>
+          <a href="/demo/index.html#projects">Projects</a>
+          <a href="/demo/index.html#contact">Contact</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-rights">© 2026 Heo Jae Won</p>
+        <a href="#top" class="to-top">
+          <span>Back to top</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m18 15-6-6-6 6"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

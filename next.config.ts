@@ -28,6 +28,21 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // 영어 특강용 임시 데모(public/demo). 끝나면 이 커밋을 revert 한다.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/:locale(ko|en|ja)", destination: "/demo/index.html" },
+        {
+          source:
+            "/:locale(ko|en|ja)/projects/:slug(capteam|focuson|hanzanhae)",
+          destination: "/demo/projects/:slug.html",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
