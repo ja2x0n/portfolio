@@ -2,7 +2,7 @@
 
 프론트엔드 개발자 허재원의 개인 포트폴리오 사이트입니다.
 
-**https://ja2x0n-portfolio.kro.kr**
+**https://ja2x0n.github.io/portfolio/**
 
 ## 기능
 
@@ -21,7 +21,7 @@
 | 테마   | next-themes                                   |
 | 모션   | motion                                        |
 | 테스트 | Playwright (E2E)                              |
-| 배포   | Vercel                                        |
+| 배포   | GitHub Pages (정적 export, GitHub Actions)    |
 
 ## 실행
 
@@ -30,6 +30,8 @@ npm install
 npm run dev
 ```
 
+개발 서버 주소는 `http://localhost:3000/portfolio/ko/` 다.
+
 | 명령                | 설명           |
 | ------------------- | -------------- |
 | `npm run dev`       | 개발 서버      |
@@ -37,6 +39,7 @@ npm run dev
 | `npm run lint`      | ESLint         |
 | `npm run typecheck` | 타입 검사      |
 | `npm run format`    | Prettier 정리  |
+| `npm start`         | `out/` 서빙    |
 | `npm run test:e2e`  | Playwright E2E |
 
 E2E 는 dev 서버가 아니라 운영 빌드를 띄워서 돈다. 처음 실행하면 브라우저를 내려받는다.
@@ -44,6 +47,8 @@ E2E 는 dev 서버가 아니라 운영 빌드를 띄워서 돈다. 처음 실행
 ```bash
 npx playwright install chromium
 ```
+
+`main` 에 push 하면 `.github/workflows/deploy.yml` 이 GitHub Pages 에 배포한다. 사이트는 `/portfolio` 아래에 있어서 `public/` 파일 경로에는 `content/site.ts` 의 `basePath` 를 붙인다.
 
 ## 폴더
 

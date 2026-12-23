@@ -1,19 +1,13 @@
 import { ImageResponse } from "next/og";
-import { routing } from "@/i18n/routing";
 
-export const alt = "Heo Jae Won · Software Engineer";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
-
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+export const dynamic = "force-static";
 
 /**
- * 공유 카드 이미지. 빌드 때 만들어진다.
+ * 공유 카드 이미지. 빌드 때 만들어진다. 파일 규칙(opengraph-image)은 export 에서
+ * 확장자 없는 파일이 되어 Pages 가 image/png 로 주지 않으므로 og.png 로 만든다.
  * ImageResponse 에는 사이트 폰트가 없으므로 글자는 라틴 문자만 쓴다.
  */
-export default async function Image() {
+export function GET() {
   return new ImageResponse(
     <div
       style={{
@@ -58,9 +52,9 @@ export default async function Image() {
       </div>
 
       <div style={{ display: "flex", fontSize: 26, color: "#94979e" }}>
-        ja2x0n-portfolio.kro.kr
+        ja2x0n.github.io/portfolio
       </div>
     </div>,
-    size,
+    { width: 1200, height: 630 },
   );
 }

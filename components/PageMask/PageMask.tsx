@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { basePath } from "@/content/site";
 import styles from "./PageMask.module.css";
 
 /** 덮는 시간과 걷히는 시간. CSS의 transition 과 맞춘다. */
@@ -39,8 +40,9 @@ export default function PageMask() {
 
       e.preventDefault();
 
-      href.current = url.pathname + url.hash;
-      leaving.current = location.pathname;
+      // router.push 와 usePathname 은 basePath 없는 경로를 쓴다.
+      href.current = url.pathname.slice(basePath.length) + url.hash;
+      leaving.current = location.pathname.slice(basePath.length);
       setState("covering");
     };
 

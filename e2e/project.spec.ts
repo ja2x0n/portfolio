@@ -8,7 +8,7 @@ import { switchTo } from "./helpers";
 const PROJECT = "CapTeam";
 
 test("홈에서 프로젝트 상세로 들어가고 뒤로 돌아온다", async ({ page }) => {
-  await page.goto("/ko");
+  await page.goto("ko/");
 
   await page
     .getByRole("link", { name: new RegExp(PROJECT) })
@@ -23,7 +23,7 @@ test("홈에서 프로젝트 상세로 들어가고 뒤로 돌아온다", async 
 });
 
 test("영어에서 들어가도 영어 상세로 간다", async ({ page }) => {
-  await page.goto("/en");
+  await page.goto("en/");
 
   await page
     .getByRole("link", { name: new RegExp(PROJECT) })
@@ -37,7 +37,7 @@ test("영어에서 들어가도 영어 상세로 간다", async ({ page }) => {
 test("상세 페이지에서 언어를 바꿔도 같은 프로젝트에 머문다", async ({
   page,
 }) => {
-  await page.goto("/ko/projects/capteam");
+  await page.goto("ko/projects/capteam/");
 
   await switchTo(page, "ja");
 

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { basePath } from "@/content/site";
 import Reveal from "@/components/Reveal/Reveal";
 import styles from "./Section.module.css";
 
@@ -42,7 +43,7 @@ export default function Section({
         <Image
           className={styles.paint}
           data-side={paint}
-          src="/images/paint-edge.png"
+          src={`${basePath}/images/paint-edge.png`}
           alt=""
           width={896}
           height={1280}

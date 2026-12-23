@@ -14,7 +14,7 @@ const viewProjects = {
 } as const;
 
 test("언어를 바꾸면 URL과 문구가 함께 바뀐다", async ({ page }) => {
-  await page.goto("/ko");
+  await page.goto("ko/");
   await expect(page.getByRole("link", { name: viewProjects.ko })).toBeVisible();
 
   await switchTo(page, "en");
@@ -27,7 +27,7 @@ test("언어를 바꾸면 URL과 문구가 함께 바뀐다", async ({ page }) =
 });
 
 test("새로고침해도 선택한 언어에 머문다", async ({ page }) => {
-  await page.goto("/ko");
+  await page.goto("ko/");
   await switchTo(page, "en");
   await expect(page).toHaveURL(/\/en(\/|$|#)/);
 
@@ -39,7 +39,7 @@ test("새로고침해도 선택한 언어에 머문다", async ({ page }) => {
 
 test("세 언어 모두 문구가 비어 있지 않다", async ({ page }) => {
   for (const locale of ["ko", "en", "ja"] as const) {
-    await page.goto(`/${locale}`);
+    await page.goto(`${locale}/`);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     // 번역 키가 빠지면 next-intl 이 키 이름을 그대로 노출한다.
     await expect(page.locator("body")).not.toContainText("Home.");
@@ -48,11 +48,20 @@ test("세 언어 모두 문구가 비어 있지 않다", async ({ page }) => {
 });
 
 test("언어를 고른 뒤 루트로 오면 그 언어로 간다", async ({ page }) => {
-  await page.goto("/ko");
+  await page.goto("ko/");
   await switchTo(page, "en");
   await expect(page).toHaveURL(/\/en(\/|$|#)/);
 
-  // 언어가 붙은 주소는 미들웨어를 타지 않으므로 선택을 쿠키로 남긴다.
-  await page.goto("/");
+  // 루트의 정적 페이지가 쿠키를 읽어 보낸다.
+  await page.goto("./");
   await expect(page).toHaveURL(/\/en(\/|$|#)/);
+});
+
+test.describe("저장한 언어가 없을 때", () => {
+  test.use({ locale: "ja-JP" });
+
+  test("루트는 브라우저 언어로 보낸다", async ({ page }) => {
+    await page.goto("./");
+    await expect(page).toHaveURL(/\/portfolio\/ja\/$/);
+  });
 });

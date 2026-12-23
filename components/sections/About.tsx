@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import Section from "@/components/Section/Section";
+import { basePath } from "@/content/site";
 import styles from "./About.module.css";
 
 export default async function About() {
@@ -19,7 +20,7 @@ export default async function About() {
           </span>
           <Image
             className={styles.photo}
-            src="/images/profile-photo.jpg"
+            src={`${basePath}/images/profile-photo.jpg`}
             alt={t("photoAlt")}
             width={1038}
             height={1108}

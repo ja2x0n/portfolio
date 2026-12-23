@@ -1,3 +1,5 @@
+import { basePath } from "./site";
+
 /**
  * 대표 프로젝트. 이름·기간·팀 구성·기술은 번역하지 않으므로 여기에 둔다.
  * 한 줄 소개와 본문은 messages/{locale}.json 에 있다. 배열 순서가 화면 순서다.
@@ -20,7 +22,7 @@ export type Project = {
 /** `public/images/projects/{slug}/1.webp` 부터 차례로 놓인 화면 */
 const shots = (slug: string, sizes: [number, number][]): Shot[] =>
   sizes.map(([width, height], i) => ({
-    src: `/images/projects/${slug}/${i + 1}.webp`,
+    src: `${basePath}/images/projects/${slug}/${i + 1}.webp`,
     width,
     height,
   }));
@@ -36,7 +38,7 @@ export const projects: Project[] = [
       { label: "AI 2", mine: false },
     ],
     stack: ["React", "TypeScript", "Electron", "Next.js", "Tailwind CSS"],
-    image: "/images/projects/focuson/cover.webp",
+    image: `${basePath}/images/projects/focuson/cover.webp`,
     screens: shots("focuson", [
       [1600, 1000],
       [1280, 800],
@@ -71,7 +73,7 @@ export const projects: Project[] = [
       "Figma",
       "Claude Code",
     ],
-    image: "/images/projects/capteam.png",
+    image: `${basePath}/images/projects/capteam.png`,
     screens: shots("capteam", Array(6).fill([2000, 1095])),
     links: [
       { label: "GitHub", href: "https://github.com/ja2x0n/CapTeam-Frontend" },
@@ -90,7 +92,7 @@ export const projects: Project[] = [
       "MediaPipe",
       "Next.js",
     ],
-    image: "/images/projects/hanzanhae/cover.webp",
+    image: `${basePath}/images/projects/hanzanhae/cover.webp`,
     screens: shots("hanzanhae", [
       [663, 760],
       [663, 760],

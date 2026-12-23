@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Heo Jae Won</title>
+    <script>
+      // 저장해 둔 언어(NEXT_LOCALE 쿠키) → 브라우저 언어 → ko
+      (function () {
+        var locales = ["ko", "en", "ja"];
+        var saved = document.cookie.match(/(?:^|; )NEXT_LOCALE=([^;]*)/);
+        var wanted = [saved && saved[1]].concat(
+          navigator.languages || [navigator.language],
+        );
+        var locale = "ko";
+        for (var i = 0; i < wanted.length; i++) {
+          var code = String(wanted[i]).split("-")[0].toLowerCase();
+          if (locales.indexOf(code) !== -1) {
+            locale = code;
+            break;
+          }
+        }
+        location.replace(
+          "/portfolio/" + locale + "/" + location.search + location.hash,
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <p>
+      <a href="/portfolio/ko/" lang="ko">한국어</a> ·
+      <a href="/portfolio/en/" lang="en">English</a> ·
+      <a href="/portfolio/ja/" lang="ja">日本語</a>
+    </p>
+  </body>
+</html>
