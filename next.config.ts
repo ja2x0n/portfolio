@@ -29,6 +29,16 @@ const csp = [
 
 const nextConfig: NextConfig = {
   // 영어 특강용 임시 데모(public/demo). 끝나면 이 커밋을 revert 한다.
+  async redirects() {
+    return [
+      { source: "/demo/index.html", destination: "/", permanent: false },
+      {
+        source: "/demo/projects/:slug.html",
+        destination: "/projects/:slug",
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [
