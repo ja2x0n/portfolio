@@ -10,18 +10,13 @@ export default async function Contact() {
   const headline = t.raw("headline") as string[];
 
   return (
-    // 섹션 제목 "Contact"는 스크린리더용으로 두고, 화면에는 라벨과 문구를 보여준다.
+    // 섹션 제목 "Contact"는 스크린리더용으로 두고, 화면에는 문구부터 보여준다.
     <Section id="contact" title={t("title")} hideTitle>
-      <p className={styles.label} aria-hidden="true">
-        {t("title")}
-      </p>
-
       <h3 className={styles.headline}>
         {headline.map((line) => (
           <span key={line}>{line}</span>
         ))}
       </h3>
-      <p className={styles.note}>{t("note")}</p>
 
       {/* 주소를 드러내지 않는다. 누르면 메일 앱이 열린다. */}
       <div className={styles.action}>

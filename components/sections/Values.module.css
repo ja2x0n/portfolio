@@ -4,6 +4,7 @@
  */
 .headline {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0 0 var(--space-16);
   font-size: var(--text-3xl);
   font-weight: 700;
@@ -123,4 +124,9 @@
   .item::before {
     margin-bottom: var(--space-4);
   }
+}
+
+ul.body {
+  padding-left: 1.2em;
+  list-style: disc;
 }

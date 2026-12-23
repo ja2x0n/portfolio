@@ -6,6 +6,10 @@
   --border: #e6e7ea;
   --surface: #f7f8f9;
   --accent: #0071e3;
+  /* 프로젝트 색. [data-project] 안에서 --accent 를 대신한다. */
+  --accent-focuson: #8a5a24;
+  --accent-capteam: #0f7a46;
+  --accent-hanzanhae: #1b68c9;
   /* 수상 표기에만 쓰는 강조색. on-dark는 표지의 어두운 막 위에서 테마와 무관하게 쓴다. */
   --award: #8a6508;
   --award-on-dark: #e0b850;
@@ -38,6 +42,9 @@
   --border: #23252a;
   --surface: #0d0e11;
   --accent: #0a84ff;
+  --accent-focuson: #d9a866;
+  --accent-capteam: #3ecf8e;
+  --accent-hanzanhae: #5aa9ff;
   --award: #e0b850;
   --glass-bg: rgb(24 26 31 / 0.78);
   --logo-plate: #f1f2f5;
@@ -49,6 +56,18 @@
   --grain-opacity: 0.08;
   --name-tile: color-mix(in srgb, var(--accent) 30%, var(--background));
   color-scheme: only dark;
+}
+
+[data-project="focuson"] {
+  --accent: var(--accent-focuson);
+}
+
+[data-project="capteam"] {
+  --accent: var(--accent-capteam);
+}
+
+[data-project="hanzanhae"] {
+  --accent: var(--accent-hanzanhae);
 }
 
 /* 레이아웃·타이포 (테마와 무관) */

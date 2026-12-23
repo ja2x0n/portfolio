@@ -1,7 +1,7 @@
 {
   "Meta": {
     "title": "Portfolio",
-    "description": "Frontend developer portfolio turning user problems into screen flows"
+    "description": "Portfolio of a software engineer who builds web and desktop apps and keeps fixing them after release"
   },
   "Header": {
     "language": "Select language",
@@ -10,280 +10,541 @@
   },
   "Home": {
     "title": "Home",
-    "message": "I want to be a frontend developer who turns user problems into screen flows and builds them into real services with a team.",
+    "message": "I build web and desktop apps. When something breaks, I reproduce the cause and fix it.",
     "viewProjects": "View projects",
     "github": "GitHub"
   },
   "About": {
     "title": "About",
-    "greeting": "Hello, I'm Heo Jae Won, a frontend developer.",
+    "greeting": "Hi, I'm Heo Jae Won, a software engineer.",
     "body": [
-      "From planning to screens, I build it through with the team. As team lead 4 times, I led planning, role assignment and scheduling.",
-      "I actively use AI tools to work more productively, and keep verifying the code along the way."
+      "I look at the whole path from screens to server connections and release. I build fast with AI and check the result on real devices.",
+      "I write down causes and the reasons for each fix. I have led a project team six times."
     ],
-    "photoAlt": "Portrait of Heo Jae Won",
-    "stats": {
-      "leader": {
-        "value": "4",
-        "label": "Times as team lead"
+    "photoAlt": "Profile photo of Heo Jae Won",
+    "stats": [
+      {
+        "value": "66",
+        "label": "Feedback responses"
       },
-      "velog": {
-        "value": "45+",
-        "label": "Velog posts"
+      {
+        "value": "3",
+        "label": "Shipped services"
+      },
+      {
+        "value": "45",
+        "label": "Tech blog posts"
       }
-    }
+    ]
   },
   "Values": {
-    "title": "Values",
+    "title": "Strengths",
     "headline": [
-      "Not stopping at features,",
-      "a developer who checks and fixes to the end"
+      "I don't stop at building it,",
+      "I check and fix it to the end"
     ],
     "items": [
       {
-        "title": "Leading a team to the end",
-        "body": "Led planning through scheduling as team lead 4 times. On CapTeam I designed the student and admin screen structure as team lead and <b>owned the frontend on my own</b>; the team won the <b>school capstone project grand prize</b>."
+        "title": "Building products",
+        "points": [
+          "Web services, Electron apps and a Chrome extension",
+          "Login tokens kept away from the screen layer",
+          "Server API contracts agreed with the team"
+        ]
       },
       {
-        "title": "Beyond the screen, into operations",
-        "body": "Repeated API calls are not only a speed problem — they add <b>load on the server</b>. I checked in the Network tab where calls piled up and <b>cut the number of calls</b>. I keep a record of what the frontend can solve and what needs a backend change."
+        "title": "Problems and performance",
+        "points": [
+          "Fixed a login bug caused by concurrent requests",
+          "Home data loading p50 697.7\u00a0→\u00a0361.3ms",
+          "Dropped frames 31.2\u00a0→\u00a00.4%"
+        ]
       },
       {
-        "title": "Verifying after using AI",
-        "body": "I check what AI produces on <b>the screen, Network, E2E and mobile viewports</b>. Code being written and code working in the real service are two different things."
+        "title": "Release and improvement",
+        "points": [
+          "Automated signing, notarization and release",
+          "Field feedback carried into the next version",
+          "Reproduced and fixed defects in AI-assisted code"
+        ]
       }
     ]
   },
   "TechStack": {
-    "title": "Tech Stack",
-    "headline": "I pick the tool the work calls for,\nand record where and why I used it",
-    "note": "Each entry carries the context in which I actually used it.",
-    "learningBadge": "Learning",
-    "toolsLabel": "Used alongside",
-    "groups": {
-      "frontend": "Frontend",
-      "styling": "Styling"
-    },
-    "desc": {
-      "react": "Split screens into components and reused repeated UI behind a defined interface. Organised the states a screen can hold — inputs, modals, loading, errors — with useState, and moved flows outside the screen into custom hooks so components stay focused on rendering.",
-      "javascript": "Write on ES6+ syntax. Shape server responses to the screen's structure with map, filter, find and slice, and handle async flows with async/await and Promises. Design the failure path alongside the happy path with try/catch/finally, so a failed request never leaves the user with an empty screen.",
-      "reactRouter": "Used the URL as the unit of a screen, splitting routes and separating detail views with dynamic parameters.",
-      "zustand": "Managed auth state and the login session in a global store, shared across screens.",
-      "axios": "Owned communication with the backend API, and reduced the number of calls after checking in the Network tab where repeated calls piled up.",
-      "cssModules": "Isolate styles per component so class names never collide. Colour, spacing and typography live as CSS variables in one place, and light and dark themes swap behind the same variable names.",
-      "nextjs": "Learning the App Router and server component model — where to place the boundary between rendering and data fetching, and how far the code shipped in the client bundle can be reduced.",
-      "typescript": "Learning to catch errors before runtime with types: defining a function's input and output first, and making the points where a value may be absent visible in the type.",
-      "tailwind": "Learning utility-class styling, measured against the CSS Modules I use today: which approach stays easier to read and change as a project grows."
-    }
+    "title": "Tech Stack"
   },
   "Projects": {
     "title": "Projects",
     "period": "Period",
     "role": "Role",
     "stack": "Stack",
-    "viewDetail": "View project",
+    "viewDetail": "View details",
     "items": {
+      "focuson": {
+        "summary": "An AI study focus assistant that helps you notice the moment your attention slips",
+        "role": "Team lead\u00a0· Frontend",
+        "award": "Exhibited at SoftWave 2026"
+      },
       "capteam": {
-        "summary": "A service that connects student survey data to AI team recommendations, lets admins review, adjust, and approve the results, and carries them through to team operations.",
-        "role": "Team lead · Planning · Design · Frontend"
+        "summary": "An AI-based service for forming and running capstone teams",
+        "role": "Frontend\u00a0· Design\u00a0· Team lead",
+        "award": "Grand Prize, school capstone\u00a0· Exhibited at ICT Expo FIX 2026"
+      },
+      "hanzanhae": {
+        "summary": "A macOS desktop garden that grows when you drink water",
+        "role": "Planning\u00a0· Architecture\u00a0· UI\u00a0· Electron\u00a0· Release",
+        "award": "Solo project\u00a0· v1.0.1 released"
       }
     }
   },
   "ProjectDetail": {
     "back": "Back to projects",
-    "next": "Next project · {name}",
     "nav": "Project navigation",
-    "preparing": "This part is being written.",
     "labels": {
       "team": "Team",
-      "result": "Result",
-      "situation": "Situation",
-      "task": "Task",
-      "action": "Action",
-      "outcome": "Result",
-      "info": "Project details"
+      "info": "Project information",
+      "cause": "Cause",
+      "problem": "Problem",
+      "fix": "Fix",
+      "limit": "Remaining limits",
+      "highlights": "Highlights",
+      "zoom": "View full size"
     },
     "sections": {
-      "problem": "The problem",
-      "flow": "Service flow",
-      "architecture": "Service architecture",
-      "role": "My role and contribution",
-      "troubleshooting": "Troubleshooting",
-      "ai": "Using AI, and verifying it",
-      "result": "Result",
-      "learned": "What I learned"
+      "background": "The problem",
+      "role": "My role",
+      "screens": "Key screens",
+      "architecture": "Architecture",
+      "troubles": "Troubleshooting",
+      "improve": "Improvements after release",
+      "ai": "Using and verifying AI"
     },
-    "capteam": {
-      "problem": "Surveys alone could not reflect <b>a student's role, skill level and project experience at once.</b> Even after the teams were set, notices, logs, plans and chat lived in separate places, so <b>there was no way to see progress at a glance</b>.",
-      "approach": [
-        "Analyze each student's preferred career field, skills, implementation experience and collaboration style through a survey",
-        "Recommend AI-generated teams and team leader candidates by grade, considering role distribution, experience and collaboration style",
-        "Let teachers review assignment reasons, swap students or add conditions and request a new recommendation",
-        "Bring chat, notices, project plans and journals together for team work after assignments are confirmed",
-        "Track each team's project plan status and journal submissions in the admin view"
+    "focuson": {
+      "background": [
+        "People noticed they had lost focus only long after it happened.",
+        "In a survey of 144 responses, 88.9% lost focus at least sometimes, and 63.9% noticed it several minutes later or more."
       ],
-      "flow": [
-        "Sign in",
-        "Survey",
-        "AI recommendation",
-        "Admin review",
-        "Swap and approve",
-        "Team work",
-        "Notices, logs, plans, chat"
-      ],
+      "intro": "Set your tasks and start a session. FocusOn looks at your screen, tabs and gaze to judge whether you left your study. A macOS app and a Chrome extension work together.",
       "role": [
         {
-          "title": "Service structure and screen design",
-          "items": [
-            "Student and admin flows",
-            "Sign-in, survey, team management, notices, logs, plans and chat screens",
-            "Loading, error and empty states",
-            "Displayed each student's trait scores at a glance with a Recharts radar chart"
-          ],
-          "desc": "Split the service into student and admin roles and designed the screen structure."
+          "title": "Every screen: login, tasks, focus, reports, study notes, settings",
+          "desc": "Screens draw the state from Main and request device features only through IPC."
         },
         {
-          "title": "Access, auth and API flow",
-          "items": [
-            "Separate /admin and /user routes",
-            "Access control with ProtectedRoute",
-            "User and token state with Axios JWT",
-            "Checked access by team, survey and log state"
-          ],
-          "desc": "Divided access by route and tied token state to API calls."
+          "title": "Distraction detection from screen and gaze",
+          "desc": "Alerts after 90 seconds of looking away. Camera video is analyzed only on the device."
         },
         {
-          "title": "AI team creation and management",
-          "items": [
-            "Stored the jobId of each AI task",
-            "Showed progress, success and failure by polling",
-            "Blocked duplicate requests",
-            "Built the review, swap and approval flow",
-            "Shared the job lock to prevent duplicate team creation",
-            "Added conditions to the prompt, regenerated teams, compared them with the previous result and allowed apply or cancel"
-          ],
-          "desc": "Tracked AI team creation on the screen and built the flow through to admin approval."
+          "title": "Analyzes only the tabs you stay on",
+          "desc": "Sends tabs viewed for over 2 seconds and skips pages with verification code or card fields."
         },
         {
-          "title": "Realtime chat and verification",
-          "items": [
-            "Team chat over STOMP and WebSocket",
-            "Sending, read state and unread badges",
-            "Checked mobile viewports and E2E scenarios",
-            "Consolidated separate student-side STOMP connections into one app-wide connection"
-          ],
-          "desc": "Built team chat on STOMP and WebSocket and verified it down to mobile."
+          "title": "Chose alerts over blocking after analyzing 144 survey responses",
+          "desc": "The service helps people come back on their own instead of locking the screen."
         },
         {
-          "title": "FCM notifications and quality checks",
-          "desc": "Helped users catch notifications and checked screen behavior.",
-          "items": [
-            "Built a shared hook to register the FCM token on sign-in and remove it on sign-out",
-            "Handled journal deadlines, chat and notice alerts with toasts and background notifications",
-            "Checked key screens at 390, 412 and 768px and with E2E tests"
+          "title": "Four releases with automated signing, Apple notarization and upload",
+          "desc": "A release stops if signing or notarization settings are missing."
+        }
+      ],
+      "roleNote": "I implemented this together with AI. Teammates built the server and the distraction model.",
+      "screens": [
+        {
+          "title": "Making tasks concrete",
+          "desc": "AI asks up to two questions to narrow the task. You can also skip and confirm."
+        },
+        {
+          "title": "Getting ready",
+          "desc": "From 5 minutes to 12 hours, with your own alert strength. Apps and sites can be excluded."
+        },
+        {
+          "title": "Poki alert",
+          "desc": "Looks at apps, tabs and gaze together. It doesn't block the screen."
+        },
+        {
+          "title": "Focus report",
+          "desc": "Shows focused, away and undecided time. No scores or grades."
+        },
+        {
+          "title": "Study notes",
+          "desc": "Key concepts and next steps. The original screen text is not kept."
+        },
+        {
+          "title": "My focus pattern",
+          "desc": "Shows your best hours and tasks. Hidden until there are 3 sessions."
+        }
+      ],
+      "screensNote": "Users and records on screen are fictional.",
+      "arch": {
+        "note": "I owned the desktop app and Chrome extension; teammates owned the Core and analysis servers.",
+        "alt": "FocusOn architecture diagram, labelled in Korean. The Electron desktop app (session control, camera analysis, over HTTPS) and the Chrome extension (tab movement) talk to the Core server (Spring Boot) on AWS EC2. The Core server, in Docker Compose with PostgreSQL, also connects to a Redis cache, the analysis server (FastAPI) and Google OAuth. The analysis server calls the OpenAI API."
+      },
+      "troubles": [
+        {
+          "title": "A new connection for every API request",
+          "results": [
+            {
+              "value": "697.7\u00a0→\u00a0361.3ms",
+              "label": "Home data display"
+            },
+            {
+              "value": "524.5\u00a0→\u00a0168ms",
+              "label": "Calendar query"
+            },
+            {
+              "value": "675\u00a0→\u00a0288ms",
+              "label": "Focus record save"
+            }
+          ],
+          "problem": "Data appeared late on returning home, and saves were about 3× slower than reads.",
+          "cause": "Saves went every 10 seconds but idle connections closed after 4. I concluded each one opened a new TCP and TLS connection.",
+          "fix": "Built a shared pool that keeps connections for 12 seconds and applied it to reads first. After checking a dropped save is not sent twice, I extended it to saves.",
+          "note": "Medians on the deployed server. Home and calendar: 10 runs per build. Saves: 19 log entries before and 12 after, compared in periods with similar read speed. I did not count connections directly.",
+          "links": [
+            {
+              "label": "PR #598",
+              "href": "https://github.com/What-a-move/FocusOn/pull/598"
+            },
+            {
+              "label": "PR #691",
+              "href": "https://github.com/What-a-move/FocusOn/pull/691"
+            }
+          ]
+        },
+        {
+          "title": "Token coming back after logout",
+          "results": [
+            {
+              "value": "1\u00a0→\u00a00",
+              "label": "Tokens left after logout"
+            },
+            {
+              "value": "2\u00a0→\u00a01",
+              "label": "Duplicate refresh on app restore"
+            }
+          ],
+          "problem": "A token refresh that finished late saved the token to Keychain again right after logout.",
+          "cause": "I first suspected the server, but the order of local writes was the problem. It saved without checking whether the request came from a previous login.",
+          "fix": "Ran token work one at a time through a queue and checked the login generation before saving. Fixed five related issues together.",
+          "note": "Started from a teammate's review and suggested change. Measured by recreating the case with a fake API and Keychain.",
+          "links": [
+            {
+              "label": "PR #78",
+              "href": "https://github.com/What-a-move/FocusOn/pull/78"
+            }
+          ]
+        },
+        {
+          "title": "No alert while scrolling through Shorts",
+          "results": [
+            {
+              "value": "No alert\u00a0→\u00a0about 35s",
+              "label": "From no alert in 3m 29s of Shorts to an alert in about 35s"
+            }
+          ],
+          "problem": "The report showed 2 minutes of distraction, but Poki never appeared.",
+          "cause": "Chrome screens were told apart by window title, so each new video became a new screen and reset the distraction time.",
+          "fix": "Switched the key to windowId and let the extension block protected tabs itself.",
+          "note": "Checked once before and once after in the real app. Alert strength before was 'normal'; after was not recorded.",
+          "links": [
+            {
+              "label": "PR #701",
+              "href": "https://github.com/What-a-move/FocusOn/pull/701"
+            }
           ]
         }
       ],
-      "ai": "<b>The problem definition, service flow and screen design were my own work.</b> In later implementation and maintenance <b>I relied heavily on Codex,</b> and checked what it produced in the browser, in Console and Network, and through builds, lint, E2E and mobile viewports.",
-      "troubleshooting": [
+      "improve": {
+        "lead": "We exhibited at SoftWave 2026, listened to visitors and refined the flow and size.",
+        "items": [
+          {
+            "title": "Writing tasks in English",
+            "result": "English input limit 40\u00a0→\u00a0100",
+            "desc": "The app and DB limits differed, so saving failed. Set 40 for Korean and 100 for English and aligned app, server and AI."
+          },
+          {
+            "title": "Simplifying the end screens",
+            "result": "Screens after a session 4\u00a0→\u00a01",
+            "desc": "Ending a session meant passing four screens. Merged them into one focus report."
+          },
+          {
+            "title": "Smaller install size",
+            "result": "App images 30.92\u00a0→\u00a01.13MB, extension package 10.27\u00a0→\u00a00.43MB",
+            "desc": "Converted to 2× WebP and cleaned up images."
+          }
+        ],
+        "limit": "This is on-site feedback, not the result of long-term use."
+      },
+      "ai": {
+        "how": [
+          {
+            "title": "What I decided",
+            "desc": "Problem definition, specs, done criteria and AI working rules (AGENTS.md)"
+          },
+          {
+            "title": "What I did with AI",
+            "desc": "Implemented with Claude Code and Codex, reviewed PRs with CodeRabbit"
+          },
+          {
+            "title": "What I verified",
+            "desc": "Checked behavior with QA builds and real devices, and logged reproduced defects"
+          }
+        ],
+        "casesTitle": "Defects I found myself in AI-assisted code",
+        "cases": [
+          {
+            "title": "Camera state machine reset by a single flicker",
+            "desc": "Found in logs after reproducing 2 minutes of phone use in the real app. A single non-AWAY result reset the away timer. Rechecking in the real app after the fix is still pending."
+          },
+          {
+            "title": "Missing OS initialization in a macOS helper",
+            "desc": "Saw only text recognition stop on a real device and reproduced it by running it alone. Using only RunLoop.main.run() skipped implicit OS initialization."
+          }
+        ]
+      },
+      "highlights": [
         {
-          "title": "Duplicate AI team requests and lost progress on reload",
-          "situation": "AI team creation returned a job id and ran on the server. Pressing the button again or reloading could create a duplicate job or lose the progress.",
-          "task": "I had to identify a job once it started, so that re-entering the page could keep reading the state of the same jobId.",
-          "action": [
-            "Stored the jobId right after the request",
-            "Locked the button and blocked re-requests while a job was running",
-            "Reflected progress, success and failure by polling on the jobId",
-            "Restored the saved job on reload and re-entry"
-          ],
-          "outcome": [
-            "Duplicate team creation blocked",
-            "Admins no longer lose track of progress"
-          ]
+          "value": "697.7\u00a0→\u00a0361.3ms",
+          "label": "Home data load time (production median)"
         },
         {
-          "title": "Repeated API calls and rising server requests",
-          "situation": "E2E and Network logs showed dashboard, header, unread and channel summary requests repeating on every screen change and poll. The admin chat list also had an N+1 pattern.",
-          "task": "I had to cut unnecessary calls and concurrent duplicate requests while keeping the feature working.",
-          "action": [
-            "A short TTL cache, with in-flight requests shared",
-            "Skipped unread polling in background tabs",
-            "Moved updates onto WebSocket events",
-            "Removed the duplicate read call when a channel is selected",
-            "Recorded that removing the N+1 pattern fully needs a batch API on the backend"
-          ],
-          "outcome": [
-            "Fewer repeated calls and edge requests",
-            "Clear split between frontend fixes and backend work"
-          ]
+          "value": "66\u00a0· 4.6/5",
+          "label": "On-site feedback at SoftWave and average rating"
         },
         {
-          "title": "Race condition when switching chat channels",
-          "situation": "When switching chat channels quickly, a late response from the previous channel overwrote the new channel's messages, showing a different room's conversation.",
-          "task": "Responses from earlier requests had to be kept out of the current view after a channel change.",
-          "action": [
-            "Added ignore flags to useChatMessages and useAdminChatMessages",
-            "Ignored responses from previous requests in effect cleanup when the channel changed",
-            "Applied the same check to read receipts, errors and loading state"
-          ],
-          "outcome": [
-            "Stopped messages from different channels appearing together",
-            "Kept only the current room's messages visible during rapid switches"
-          ]
-        }
-      ],
-      "result": ["Capstone grand prize, 2026 1st semester"],
-      "learned": [
-        {
-          "title": "Screens are not the whole job — data flow and the runtime environment matter",
-          "items": [
-            "I learned that repeated calls are not just a speed problem — they add load on the server.",
-            "Wiring up polling myself, I found that a start condition is not enough — it needs a stop condition and a way to resume.",
-            "I came away with a basis for telling apart what the frontend can fix and what needs a backend API change."
-          ]
+          "value": "30.92\u00a0→\u00a01.13MB",
+          "label": "App image size"
         },
         {
-          "title": "When you build with AI, verification is still yours",
-          "items": [
-            "I saw for myself that code being written is not the same as it working in the real flow.",
-            "With features that carry state — JWT, polling, WebSocket — I got into the habit of following the data flow all the way through.",
-            "Even when I leaned on AI, I learned that defining the requirement and verifying the result stay with me."
-          ]
+          "value": "4 releases",
+          "label": "With automated signing and Apple notarization"
         }
       ]
     },
-    "architectureAlt": "Architecture diagram for CapTeam. Users reach the service through the React UI, which calls the Spring Boot API. The Spring Boot API holds the business logic for login, surveys, team creation, notices and chat; it stores member, survey and team data in MySQL and uploads chat files to Amazon S3. It also asks an AI Analyzer built with FastAPI to score student surveys and produce team matching candidates. The AI Analyzer calls an external LLM API to generate the reason behind each recommendation.",
-    "architectureFull": "View at full size"
+    "capteam": {
+      "background": [
+        "Friends teaming up left roles lopsided, and teachers assigning teams had to compare each student's role, skills and style at once. After teams were set, notices, chats, plans and logs were scattered."
+      ],
+      "intro": "A web service that analyzes students by survey, suggests teams and carries on into team work. It was deployed for 59 students and 2 teachers at school.",
+      "role": [
+        {
+          "title": "Every student and teacher screen",
+          "desc": "Survey, team building, chat, notices, logs and project plans."
+        },
+        {
+          "title": "Real-time chat with read counts and presence",
+          "desc": "Merged scattered connections into one and reconnects after 15 seconds."
+        },
+        {
+          "title": "A flow where AI suggests and the teacher decides",
+          "desc": "Teachers can read reasons, swap members or build teams by hand."
+        },
+        {
+          "title": "All screens designed in Figma first",
+          "desc": "Including loading, error and empty states; trait scores as radar charts."
+        },
+        {
+          "title": "Push for log deadlines, notices and chat",
+          "desc": "No duplicate alert while the chat screen is open."
+        }
+      ],
+      "roleNote": "The later implementation relied heavily on AI. Teammates built the server and AI analysis.",
+      "screens": [
+        {
+          "title": "Survey",
+          "desc": "Answer technical, teamwork and execution questions step by step with progress."
+        },
+        {
+          "title": "Student management",
+          "desc": "Skill, lead preference, response reliability, AI analysis and trait scores."
+        },
+        {
+          "title": "Team building",
+          "desc": "See survey responses per grade and build teams by AI or by hand."
+        },
+        {
+          "title": "Team result",
+          "desc": "Review AI assignments, click students to swap, then approve."
+        },
+        {
+          "title": "Team management",
+          "desc": "Plan, role mix and members in a detail panel."
+        },
+        {
+          "title": "Chat",
+          "desc": "Real-time messages, read counts and online members per channel."
+        }
+      ],
+      "arch": {
+        "note": "I owned the web screens; teammates owned the Core and analysis servers.",
+        "alt": "CapTeam architecture diagram, labelled in Korean. The React client talks to the Core server (Spring Boot) on AWS EC2 over REST and STOMP. The Core server connects to MySQL, the analysis server (FastAPI), Amazon S3 and Firebase (FCM); the analysis server connects to the OpenAI API. Firebase delivers push notifications, chat and announcements to the React client."
+      },
+      "troubles": [
+        {
+          "title": "Another room's messages showing",
+          "problem": "Switching rooms fast let a late response overwrite the new room.",
+          "fix": "Ignores responses from the previous request after a room change.",
+          "note": "AI found and fixed this one."
+        }
+      ],
+      "improve": {
+        "lead": "After deploying at school we fixed things from feedback and metrics, then exhibited at ICT Expo FIX 2026.",
+        "items": [
+          {
+            "title": "Waiting 3 minutes for team building",
+            "result": "All at once after 3 minutes\u00a0→\u00a0as each finishes",
+            "desc": "Nothing showed until every team was done. Teams are now generated in parts with progress, and each appears when finished."
+          },
+          {
+            "title": "Server requests growing from repeat calls",
+            "result": "Summary queries and WebSocket connections 2\u00a0→\u00a01",
+            "desc": "I saw far too many requests in Vercel Edge Requests and raised it. Identical requests share one result, hidden tabs stop polling, and chat uses one connection."
+          }
+        ],
+        "limit": "There are no usage logs, so actual frequency of use is unknown. I found and raised the repeat-call problem; the solution came from AI's suggestion, which I applied."
+      },
+      "highlights": [
+        {
+          "value": "Grand Prize",
+          "label": "2026 school capstone project (team award)"
+        },
+        {
+          "value": "59",
+          "label": "Students the service was deployed for (plus 2 teachers)"
+        },
+        {
+          "value": "FIX 2026",
+          "label": "Exhibited at the ICT expo, EXCO Daegu"
+        }
+      ]
+    },
+    "hanzanhae": {
+      "background": [
+        "When absorbed in work, I kept missing the time to drink water."
+      ],
+      "intro": "A macOS app where caring for a pot at the edge of your screen reminds you to drink. Released for Apple Silicon.",
+      "role": [
+        {
+          "title": "Every screen and feature: pot, dashboard, settings",
+          "desc": "Today, history and settings, with the last 7 days and streaks."
+        },
+        {
+          "title": "Judges drinking from face, pose and cup together",
+          "desc": "Zooms around the hand to find small or hidden cups."
+        },
+        {
+          "title": "Saved on your Mac without account or server",
+          "desc": "Record, vitality and growth are one transaction, so nothing is half saved."
+        },
+        {
+          "title": "A goal counted in sips, not mL",
+          "desc": "No noting mL each time; tumbler amount is optional."
+        },
+        {
+          "title": "Automated signing, Apple notarization and upload",
+          "desc": "Confirmed auto update from v1.0.0 to v1.0.1."
+        }
+      ],
+      "roleNote": "A solo project, implemented together with AI.",
+      "screens": [
+        {
+          "title": "A small pot on screen",
+          "desc": "Move it anywhere; it stays visible over full-screen apps."
+        },
+        {
+          "title": "Log with the watering can",
+          "desc": "Click the pot for the can, click again to log the amount."
+        },
+        {
+          "title": "Camera auto logging",
+          "desc": "The pot smiles when it sees you drink; undo within 8 seconds."
+        },
+        {
+          "title": "Today",
+          "desc": "Remaining sips, water logged and streak at a glance."
+        },
+        {
+          "title": "History",
+          "desc": "The last 7 days and the stages the pot has grown through."
+        }
+      ],
+      "screensNote": "Screens show sample records.",
+      "arch": {
+        "note": "Video never leaves the device; only the result is recorded.",
+        "alt": "한잔해 architecture diagram, labelled in Korean. On the user's Mac, the React renderer (dashboard, garden widget) works with a MediaPipe Web Worker (camera analysis) and talks to Electron Main (record checks, windows) through Preload IPC. Electron Main uses SQLite and macOS APIs, and checks GitHub Releases for new versions to download. GitHub Actions signs, notarizes and publishes releases; a Next.js landing page on Vercel links the latest DMG."
+      },
+      "troublesTitle": "Improvements after use",
+      "troubles": [
+        {
+          "title": "Screen stutters with the camera on",
+          "results": [
+            {
+              "value": "31.2\u00a0→\u00a00.4%",
+              "label": "Dropped frames"
+            },
+            {
+              "value": "60\u00a0→\u00a00",
+              "label": "Tasks over 50ms in 15s"
+            }
+          ],
+          "problem": "The dashboard hitched every 0.25 seconds.",
+          "cause": "Cup, face and pose analysis ran on the UI thread, blocking about 91ms each time.",
+          "fix": "Moved analysis to a Web Worker and send the next frame only after the previous one finishes.",
+          "note": "Measured on a 120Hz display with fake camera input; three runs after the fix gave 0.3–0.4%. Battery use and long uptime are not measured yet."
+        },
+        {
+          "title": "Pot disappearing in full screen",
+          "results": [
+            {
+              "value": "Always visible",
+              "label": "Confirmed in real full screen"
+            }
+          ],
+          "problem": "Even with 'always on top', the pot vanished when another app went full screen.",
+          "fix": "Changed to a macOS panel window shown on all spaces, ordered above apps and below the Dock."
+        }
+      ],
+      "highlights": [
+        {
+          "value": "31.2\u00a0→\u00a00.4%",
+          "label": "Dropped frames (120Hz, fake camera input)"
+        },
+        {
+          "value": "60\u00a0→\u00a00",
+          "label": "Tasks blocked over 50ms in 15 seconds"
+        },
+        {
+          "value": "v1.0.1",
+          "label": "Signed, notarized, auto-update verified"
+        },
+        {
+          "value": "Solo",
+          "label": "From planning to release"
+        }
+      ]
+    }
   },
   "Experience": {
     "title": "Experience",
     "awardsLabel": "Awards",
-    "activityLabel": "Activity & Record",
+    "activityLabel": "Activities",
     "educationLabel": "Education",
     "education": {
       "year": "2025 — 2028",
       "status": "Expected graduation"
     },
     "items": {
-      "classLeader": {
-        "period": "2026.08 — Present",
-        "label": "Class president, Year 2 Class 3"
-      },
       "wine": {
         "period": "2026.08 — Present",
-        "label": "Vice president, WINE web development club"
-      },
-      "sports": {
-        "period": "2026.08 — Present",
-        "label": "Head of sports, student council"
+        "label": "President, WINE web development club"
       },
       "capteam": {
         "period": "2026.03 — 2026.11",
-        "label": "Grand prize, school capstone project · CapTeam"
+        "label": "Grand prize, school capstone project\u00a0· CapTeam"
       },
       "hackathon": {
         "period": "2026.07",
-        "label": "School hackathon, 3rd place (Excellence Award) · Byeongi"
+        "label": "School hackathon, 3rd place (Excellence Award)\u00a0· Byeongi"
       },
       "portfolioAward": {
         "period": "2026.06",
@@ -291,7 +552,7 @@
       },
       "jichini": {
         "period": "2026.01 — 2026.03",
-        "label": "3rd place, Level Up program · JICHINI"
+        "label": "3rd place, Level Up program\u00a0· JICHINI"
       },
       "scholarship": {
         "period": "2025.12",
@@ -304,6 +565,22 @@
       "school": {
         "period": "2025.03 — Present",
         "label": "Gyeongbuk Software Meister High School"
+      },
+      "swMeister": {
+        "period": "2026.11",
+        "label": "Popularity Award, SW Meister joint hackathon"
+      },
+      "fusion": {
+        "period": "2026.12",
+        "label": "1st place, Gyeongbuk Office of Education convergence award\u00a0· Wiheomhae"
+      },
+      "softwave": {
+        "period": "2026.12",
+        "label": "SoftWave exhibition\u00a0· FocusOn"
+      },
+      "fix": {
+        "period": "2026.10",
+        "label": "ICT Expo FIX exhibition\u00a0· CapTeam"
       }
     }
   },
@@ -313,7 +590,6 @@
       "Building services that are convenient",
       "and made for the people using them."
     ],
-    "note": "I'm looking forward to hearing from you.",
     "sendMail": "Send an email"
   },
   "Footer": {
@@ -325,7 +601,7 @@
     },
     "rights": "© 2026 Heo Jae Won",
     "note": [
-      "From planning to screens, I build it through with the team.",
+      "From planning to release, I build it through with the team.",
       "I'm looking forward to hearing from you."
     ],
     "top": "Back to top"

@@ -5,6 +5,7 @@
  */
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--space-6);
   text-align: center;
@@ -34,7 +35,8 @@
 /* 사진과 배경 워드마크가 겹치는 자리. */
 .figure {
   position: relative;
-  /* 워드마크가 커지면 폭을 넘는다. 본문 폭에서 잘라 가로 스크롤을 막는다. */
+  /* 워드마크 크기의 기준 폭(cqi). clip 은 가로 스크롤을 막는 안전장치다. */
+  container-type: inline-size;
   overflow: clip;
   display: grid;
   place-items: center;
@@ -49,7 +51,8 @@
   position: absolute;
   z-index: -1;
   color: transparent;
-  font-size: clamp(3.5rem, 15vw, 11rem);
+  /* 글자 폭이 약 6.9em 이므로 14cqi 면 본문 폭 안에 모두 들어온다. */
+  font-size: min(14cqi, 11rem);
   font-weight: 700;
   letter-spacing: var(--tracking-tight);
   text-transform: uppercase;
@@ -79,5 +82,45 @@
 @media (max-width: 639px) {
   .wordmark {
     display: none;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
+  text-align: center;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.stats dt {
+  color: var(--muted);
+}
+
+.stats dd {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 일본어의 긴 가타카나 낱말이 좁은 화면에서 중간에 끊기지 않게 줄인다. */
+:global(:lang(ja)) .greeting {
+  font-size: min(var(--text-2xl), 6.6vw);
+}
+
+@media (max-width: 479px) {
+  :global(:lang(ja)) .stats {
+    gap: var(--space-2);
+  }
+
+  :global(:lang(ja)) .stats dt {
+    font-size: var(--text-sm);
   }
 }

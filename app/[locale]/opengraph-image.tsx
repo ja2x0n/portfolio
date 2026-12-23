@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { routing } from "@/i18n/routing";
 
-export const alt = "Heo Jae Won · Frontend Developer";
+export const alt = "Heo Jae Won · Software Engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -37,7 +37,7 @@ export default async function Image() {
           }}
         />
         <div style={{ fontSize: 26, letterSpacing: 6, color: "#94979e" }}>
-          FRONTEND DEVELOPER
+          SOFTWARE ENGINEER
         </div>
       </div>
 
@@ -53,7 +53,7 @@ export default async function Image() {
           Heo Jae Won
         </div>
         <div style={{ fontSize: 34, color: "#94979e" }}>
-          Turning user problems into screen flows, built with the team.
+          Building web and desktop apps, then fixing them after release.
         </div>
       </div>
 

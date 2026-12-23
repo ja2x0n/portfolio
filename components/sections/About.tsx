@@ -6,6 +6,7 @@ import styles from "./About.module.css";
 export default async function About() {
   const t = await getTranslations("About");
   const body = t.raw("body") as string[];
+  const stats = t.raw("stats") as { value: string; label: string }[];
 
   return (
     // 섹션 제목 "About"은 스크린리더용으로만 두고, 화면에는 인삿말부터 보여준다.
@@ -36,6 +37,15 @@ export default async function About() {
           ))}
         </div>
       </div>
+
+      <dl className={styles.stats}>
+        {stats.map((stat) => (
+          <div key={stat.label}>
+            <dt>{stat.label}</dt>
+            <dd>{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
     </Section>
   );
 }
