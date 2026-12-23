@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import HoverButton from "@/components/HoverButton/HoverButton";
 import Reveal from "@/components/Reveal/Reveal";
 import { projects } from "@/content/projects";
+import { basePath } from "@/content/site";
 import { routing } from "@/i18n/routing";
 import styles from "./page.module.css";
 
@@ -285,12 +286,12 @@ export default async function ProjectDetailPage({ params }: Props) {
           <p>{x.arch.note}</p>
           <a
             className={styles.diagram}
-            href={`/images/projects/${slug}/architecture.webp`}
+            href={`${basePath}/images/projects/${slug}/architecture.webp`}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Image
-              src={`/images/projects/${slug}/architecture.webp`}
+              src={`${basePath}/images/projects/${slug}/architecture.webp`}
               alt={x.arch.alt}
               {...ARCH_SIZE[slug]}
               unoptimized

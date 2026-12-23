@@ -13,7 +13,7 @@ const toLight = "라이트 모드로 전환";
 test("테마를 바꾸면 data-theme이 바뀐다", async ({ page }) => {
   // 시스템 설정과 무관하게 라이트에서 시작한다.
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/ko");
+  await page.goto("ko/");
   await waitForHydration(page);
 
   const html = page.locator("html");
@@ -28,7 +28,7 @@ test("테마를 바꾸면 data-theme이 바뀐다", async ({ page }) => {
 
 test("새로고침해도 선택한 테마가 유지된다", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/ko");
+  await page.goto("ko/");
   await waitForHydration(page);
   await page.getByRole("button", { name: toDark }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -41,7 +41,7 @@ test("다크로 저장된 상태에서 첫 렌더에 라이트가 스치지 않�
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/ko");
+  await page.goto("ko/");
   await waitForHydration(page);
   await page.getByRole("button", { name: toDark }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

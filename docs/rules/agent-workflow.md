@@ -10,13 +10,13 @@ AI는 Issue, 브랜치, 구현, 검증, PR까지 수행한다.
 
 작업 시작 전 아래를 순서대로 확인한다. 추측하지 않고 실제 파일을 읽는다.
 
-| 확인 대상                                 | 이유                                                                                                                           |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `AGENTS.md`                               | Next.js 16은 기존 지식과 다르다. 코드 작성 전 `node_modules/next/dist/docs/`의 관련 문서를 읽는다. (예: 미들웨어는 `proxy.ts`) |
-| `package.json`                            | 실제 스크립트와 의존성                                                                                                         |
-| 설계서 (Notion)                           | 요구사항의 기준 문서. 아래 URL 참고                                                                                            |
-| `docs/`                                   | 기존 결정 기록                                                                                                                 |
-| `git status`, `git branch`, 열린 Issue/PR | 진행 중인 작업                                                                                                                 |
+| 확인 대상                                 | 이유                                                                                                                                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                               | Next.js 16은 기존 지식과 다르다. 코드 작성 전 `node_modules/next/dist/docs/`의 관련 문서를 읽는다. (예: 미들웨어는 `proxy.ts`. 이 저장소는 정적 export라 쓰지 않는다) |
+| `package.json`                            | 실제 스크립트와 의존성                                                                                                                                                |
+| 설계서 (Notion)                           | 요구사항의 기준 문서. 아래 URL 참고                                                                                                                                   |
+| `docs/`                                   | 기존 결정 기록                                                                                                                                                        |
+| `git status`, `git branch`, 열린 Issue/PR | 진행 중인 작업                                                                                                                                                        |
 
 **설계서 (기준 문서):** `https://app.notion.com/p/3e078997102880ad95bcffc291c4a5a7`
 
@@ -59,7 +59,7 @@ AI는 Issue, 브랜치, 구현, 검증, PR까지 수행한다.
 - **디자인 토큰:** 포인트 컬러 라이트 `#0071e3`, 다크 `#0a84ff`. 글래스는 `--glass-bg`, `--glass-border`, `--glass-highlight`, `--glass-shadow`, `--glass-blur`를 쓴다. 간격·글자 크기·자간도 `tokens.css` 변수를 쓴다.
 - **폰트:** 한국어 Paperlogy(`fonts/`에 직접 호스팅), 일본어 M PLUS 1, 영문 SUIT(라틴만 잘라 `fonts/`에 직접 호스팅). 라틴 글자는 영문 폰트가, 한글은 한국어 폰트가 맡는다. 폰트를 추가·교체하면 `fonts/README.md`에 출처와 라이선스를 기록한다. 라이선스가 확인되지 않은 폰트는 넣지 않는다.
 - **Header:** 왼쪽 워드마크 `Heo Jae Won`, 가운데 섹션 링크 `About/Values/Stack/Projects/Awards/Contact`(영어 고정, 900px 미만에서는 `Projects`만 표시), 오른쪽 언어(`한/EN/日`)·테마 버튼. 스크롤하면 불투명 배경과 하단 진행 바가 나타난다. (글래스 없음)
-- **도메인:** `https://ja2x0n-portfolio.kro.kr` (내도메인.한국 → Vercel). `.vercel.app` 주소는 Vercel 배포 보호로 로그인이 필요하다.
+- **배포:** `https://ja2x0n.github.io/portfolio/` (GitHub Pages). `main` push 시 `.github/workflows/deploy.yml`이 정적 export(`out/`)를 배포한다. 서버가 없어 `proxy.ts`·`headers`·이미지 최적화를 쓰지 않는다. `public/` 파일 경로에는 `content/site.ts`의 `basePath`를 붙인다. 루트의 언어 분기는 `public/index.html`이 한다.
 - **폴더:** `app/[locale]/`, `components/`(`Header/`, `Section/`, `sections/`), `content/`, `messages/`, `i18n/`(`routing.ts`, `request.ts`, `navigation.ts`), `styles/`, `fonts/`, `public/`.
 - **내부 링크:** 언어를 유지해야 하므로 `next/link` 대신 `@/i18n/navigation`의 `Link`를 쓴다.
 - **프로필 사진(확정):** About에 증명사진을 넣는다. 파일은 `public/images/profile.*`에 두고 `next/image`로 표시한다. 대체 텍스트는 `messages/*.json`에 언어별로 쓴다. 사진 파일은 사용자가 제공한다. 없으면 만들거나 임의 이미지로 대체하지 않는다.
@@ -87,7 +87,7 @@ AI는 아래 단계에서 **자동으로 다음 단계로 넘어가지 않는다
 
 - 라이브러리 추가·제거·대규모 버전 변경
 - 폴더 구조 대규모 변경, 대규모 리팩터링
-- `next.config.ts`, `proxy.ts`, `tsconfig`, ESLint 설정 변경
+- `next.config.ts`, `tsconfig`, ESLint 설정 변경
 - CI/CD, 배포, 도메인, 환경변수 변경
 
 **사용자에게 보이는 계약**
@@ -177,7 +177,7 @@ type: feat | fix | refactor | docs | test | chore
 ```
 
 - 브랜치는 `main`에서 분기한다. 이슈 1개당 브랜치 1개다.
-- 흐름: `main` ← 작업 브랜치 ← PR. 별도 `dev`/`staging`은 두지 않는다. (Vercel이 PR마다 Preview 배포를 만든다.)
+- 흐름: `main` ← 작업 브랜치 ← PR. 별도 `dev`/`staging`은 두지 않는다. (PR Preview 배포는 없다.)
 - 시작 시 `git branch -a`로 실제 구조를 확인한다. 다르면 보고한다.
 
 **main 직접 커밋 예외 (Issue·브랜치·PR 없음)**
@@ -312,7 +312,7 @@ type: feat | fix | refactor | docs | test | chore
 
 - [ ] `metadata`(title, description), Favicon, OG 이미지
 - [ ] `sitemap`, `robots`
-- [ ] Vercel Preview에서 모바일 확인
+- [ ] `npm run build && npm start`로 `/portfolio/`에서 모바일 뷰포트 확인
 
 E2E는 Playwright를 도입한 뒤 핵심 흐름(언어 전환, 테마 전환, 프로젝트 이동)만 작성한다. 기능마다 테스트 파일을 만들지 않는다.
 

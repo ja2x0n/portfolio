@@ -50,6 +50,24 @@ const korean = localFont({
   display: "swap",
 });
 
+/*
+ * Pages 는 응답 헤더를 정할 수 없어 meta 로 둔다. 목적은 외부 출처를 막는 것
+ * 하나다. unsafe-inline 은 next-themes 와 RSC 페이로드의 인라인 스크립트,
+ * data: 는 히어로 배경의 SVG 때문이다. frame-ancestors 는 meta 에서 무시된다.
+ * dev 서버의 React 는 eval 을 쓰므로 빌드 결과에만 넣는다.
+ */
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "object-src 'none'",
+].join("; ");
+
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
 export function generateStaticParams() {
@@ -65,19 +83,27 @@ export async function generateMetadata({
   const description = t("description");
 
   // 언어별 주소를 서로 가리켜 검색 엔진이 같은 문서의 번역임을 알게 한다.
+  // metadataBase 에 basePath 가 들어 있어 여기 경로에는 붙이지 않는다.
   const languages = Object.fromEntries(
-    routing.locales.map((id) => [id, `/${id}`]),
+    routing.locales.map((id) => [id, `/${id}/`]),
   );
+  const image = {
+    url: `${siteUrl}/og.png`,
+    width: 1200,
+    height: 630,
+    alt: "Heo Jae Won · Software Engineer",
+  };
 
   return {
     metadataBase: new URL(siteUrl),
     title,
     description,
-    alternates: { canonical: `/${locale}`, languages },
+    alternates: { canonical: `/${locale}/`, languages },
     openGraph: {
       type: "website",
       siteName: "Heo Jae Won",
-      url: `/${locale}`,
+      url: `/${locale}/`,
+      images: [image],
       locale,
       title,
       description,
@@ -97,6 +123,12 @@ export default async function LocaleLayout({ children, params }: Props) {
       className={`${latin.variable} ${korean.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {process.env.NODE_ENV === "production" && (
+          <meta httpEquiv="Content-Security-Policy" content={csp} />
+        )}
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+      </head>
       <body>
         <ThemeProvider
           attribute="data-theme"
