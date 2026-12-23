@@ -1,21 +1,55 @@
-import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
-import HoverButton from "@/components/HoverButton/HoverButton";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import HoverButton from "@/components/HoverButton/HoverButton";
 import Reveal from "@/components/Reveal/Reveal";
 import { projects } from "@/content/projects";
 import { routing } from "@/i18n/routing";
 import styles from "./page.module.css";
 
-/** 제목과 항목으로 이루어진 묶음. 담당 역할과 배운 점에 쓴다. */
-type Group = { title: string; desc?: string; items: string[] };
-type Trouble = {
-  title: string;
-  situation: string;
-  task: string;
-  action: string[];
-  outcome: string[];
+type Text = { title: string; desc: string };
+type LinkItem = { label: string; href: string };
+type Stat = { value: string; label: string };
+
+// architecture.webp 의 실제 픽셀 크기
+const ARCH_SIZE: Record<string, { width: number; height: number }> = {
+  focuson: { width: 4291, height: 2083 },
+  capteam: { width: 4291, height: 2354 },
+  hanzanhae: { width: 2916, height: 1587 },
+};
+
+/** messages 의 ProjectDetail.{slug}. 프로젝트마다 없는 묶음은 화면에서 빠진다. */
+type Detail = {
+  highlights: Stat[];
+  background: string[];
+  intro: string;
+  role: Text[];
+  roleNote: string;
+  screens: Text[];
+  screensNote?: string;
+  arch: { note: string; alt: string };
+  troublesTitle?: string;
+  troubles: {
+    title: string;
+    results?: Stat[];
+    problem: string;
+    cause?: string;
+    fix: string;
+    note?: string;
+    links?: LinkItem[];
+  }[];
+  improve?: {
+    lead: string;
+    items: {
+      title: string;
+      result: string;
+      desc: string;
+      links?: LinkItem[];
+    }[];
+    limit: string;
+  };
+  ai?: { how: Text[]; casesTitle: string; cases: Text[] };
 };
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -38,6 +72,88 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
+function Block({
+  title,
+  wide,
+  children,
+}: {
+  title: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <Reveal>
+      <section
+        className={wide ? `${styles.section} ${styles.wide}` : styles.section}
+      >
+        <h2 className={styles.title}>{title}</h2>
+        <div className={styles.body}>{children}</div>
+      </section>
+    </Reveal>
+  );
+}
+
+function Links({ items }: { items?: LinkItem[] }) {
+  if (!items) return null;
+  return (
+    <p className={styles.refs}>
+      {items.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {link.label} ↗
+        </a>
+      ))}
+    </p>
+  );
+}
+
+/** "전 → 후" 는 전을 작게, 후를 크게 보인다. 줄은 화살표 뒤에서만 바뀐다. */
+function Value({ text }: { text: string }) {
+  const [before, after] = text.split(/\s→\s/);
+  if (!after) return <span>{text}</span>;
+  return (
+    <>
+      <span className={styles.before}>
+        {before}
+        {"\u00a0"}→
+      </span>{" "}
+      <span>{after}</span>
+    </>
+  );
+}
+
+function Stats({ items }: { items: Stat[] }) {
+  return (
+    <dl className={styles.stats}>
+      {items.map((stat) => (
+        <div key={stat.label}>
+          <dt>{stat.label}</dt>
+          <dd>
+            <Value text={stat.value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Rows({ items }: { items: Text[] }) {
+  return (
+    <ul className={styles.rows}>
+      {items.map((item) => (
+        <li key={item.title}>
+          <strong>{item.title}</strong>
+          <span>{item.desc}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function ProjectDetailPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -47,81 +163,66 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   const t = await getTranslations("Projects");
   const d = await getTranslations("ProjectDetail");
-  // 목록은 raw 로 꺼낸다. 문장 하나가 아니라 항목 묶음이기 때문이다.
-  const raw = <T,>(key: string) => d.raw(`${slug}.${key}`) as T;
-
-  const approach = raw<string[]>("approach");
-  const flow = raw<string[]>("flow");
-  const role = raw<Group[]>("role");
-  const troubles = raw<Trouble[]>("troubleshooting");
-  const result = raw<string[]>("result");
-  const learned = raw<Group[]>("learned");
+  const x = d.raw(slug) as Detail;
+  const next = (name: string) => d(`labels.${name}`);
 
   return (
-    <main className={styles.main}>
+    <main className={styles.main} data-project={slug}>
       <article className={styles.article}>
-        <div className={styles.top}>
-          <HoverButton
-            href="/#projects"
-            variant="ghost"
-            icon={<ArrowLeft size={16} />}
-            iconFirst
-          >
-            {d("back")}
-          </HoverButton>
-        </div>
+        <HoverButton
+          href="/#projects"
+          variant="ghost"
+          icon={<ArrowLeft size={16} />}
+          iconFirst
+        >
+          {d("back")}
+        </HoverButton>
 
         <header className={styles.hero}>
-          <div className={styles.media}>
-            {project.image ? (
-              <Image
-                className={styles.photo}
-                src={project.image}
-                alt={project.name}
-                fill
-                priority
-                sizes="(min-width: 1200px) 1152px, 100vw"
-              />
-            ) : null}
-          </div>
-
-          {/* 사진 아래쪽만 흐리게 해서 그 위에 제목과 소개를 얹는다. */}
-          <div className={styles.heroInfo}>
-            <div>
-              <div className={styles.head}>
-                <h1 className={styles.name}>{project.name}</h1>
-                {result[0] ? <p className={styles.award}>{result[0]}</p> : null}
+          <h1 className={styles.name}>{project.name}</h1>
+          <p className={styles.summary}>{t(`items.${slug}.summary`)}</p>
+          <p className={styles.award}>{t(`items.${slug}.award`)}</p>
+          <ul className={styles.links}>
+            {project.links.map((link) => (
+              <li key={link.href}>
+                <HoverButton
+                  href={link.href}
+                  variant="secondary"
+                  icon={<ArrowUpRight size={18} />}
+                  external
+                >
+                  {link.label}
+                </HoverButton>
+              </li>
+            ))}
+          </ul>
+          <dl className={styles.highlights} aria-label={next("highlights")}>
+            {x.highlights.map((stat) => (
+              <div key={stat.label}>
+                <dt>{stat.label}</dt>
+                <dd>{stat.value}</dd>
               </div>
-              <p className={styles.summary}>{t(`items.${slug}.summary`)}</p>
-            </div>
-            {project.links.length > 0 ? (
-              <ul className={styles.links}>
-                {project.links.map((link) => (
-                  <li key={link.href}>
-                    <HoverButton
-                      href={link.href}
-                      variant="onPhoto"
-                      icon={<ArrowUpRight size={18} />}
-                      external
-                    >
-                      {link.label}
-                    </HoverButton>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+            ))}
+          </dl>
+          <Image
+            className={styles.cover}
+            src={project.image}
+            alt=""
+            width={1600}
+            height={1000}
+            priority
+            unoptimized
+          />
         </header>
 
-        <section className={styles.cover}>
-          <h2 className={styles.srOnly}>{d("labels.info")}</h2>
+        <section aria-label={next("info")}>
           <dl className={styles.meta}>
             <div>
               <dt>{t("period")}</dt>
               <dd>{project.period}</dd>
             </div>
             <div>
-              <dt>{d("labels.team")}</dt>
+              <dt>{next("team")}</dt>
               <dd className={styles.team}>
                 {project.team.map((part) => (
                   <span key={part.label} data-mine={part.mine}>
@@ -136,185 +237,119 @@ export default async function ProjectDetailPage({ params }: Props) {
             </div>
             <div>
               <dt>{t("stack")}</dt>
-              <dd>
-                <ul className={styles.chips}>
-                  {project.stack.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
-                </ul>
-              </dd>
+              <dd>{project.stack.join("\u00a0· ")}</dd>
             </div>
           </dl>
         </section>
 
-        <Reveal>
-          <section className={styles.section}>
-            <h2 className={styles.title}>{d("sections.problem")}</h2>
-            <p className={styles.body}>
-              {d.rich(`${slug}.problem`, { b: (chunks) => <b>{chunks}</b> })}
+        <Block title={d("sections.background")}>
+          {x.background.map((line) => (
+            <p key={line} className={styles.lead}>
+              {line}
             </p>
-          </section>
-        </Reveal>
+          ))}
+          <p>{x.intro}</p>
+        </Block>
 
-        <Reveal>
-          <section className={styles.section}>
-            <h2 className={styles.title}>{d("sections.flow")}</h2>
-            <ul className={styles.list}>
-              {approach.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <ol className={styles.steps}>
-              {flow.map((step, i) => (
-                <li key={step} style={{ "--i": i } as React.CSSProperties}>
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </section>
-        </Reveal>
+        <Block title={d("sections.role")}>
+          <Rows items={x.role} />
+          <p className={styles.note}>{x.roleNote}</p>
+        </Block>
 
-        {project.architecture ? (
-          <Reveal>
-            <section className={styles.section}>
-              <h2 className={styles.title}>{d("sections.architecture")}</h2>
-              {/*
-                그림에 검은 배경이 칠해져 있어 어두운 도판으로 담는다.
-                원본이 1693px 라 좁은 화면에서는 줄이지 않고 가로로 넘긴다.
-                줄이면 다이어그램 안의 글자가 읽히지 않는다.
-              */}
-              <figure className={styles.figure}>
-                <div className={styles.figureScroll}>
+        <Block title={d("sections.screens")}>
+          <ul className={styles.screens} data-slug={slug}>
+            {project.screens.map((shot, i) => (
+              <li key={shot.src}>
+                <figure>
                   <Image
-                    className={styles.diagram}
-                    src={project.architecture.src}
-                    alt={d("architectureAlt")}
-                    width={project.architecture.width}
-                    height={project.architecture.height}
-                    sizes="(min-width: 900px) 56rem, 900px"
+                    src={shot.src}
+                    alt={x.screens[i].title}
+                    width={shot.width}
+                    height={shot.height}
+                    unoptimized
                   />
+                  <figcaption>
+                    <strong>{x.screens[i].title}</strong>
+                    <span>{x.screens[i].desc}</span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          {x.screensNote ? (
+            <p className={styles.note}>{x.screensNote}</p>
+          ) : null}
+        </Block>
+
+        <Block title={d("sections.architecture")} wide>
+          <p>{x.arch.note}</p>
+          <a
+            className={styles.diagram}
+            href={`/images/projects/${slug}/architecture.webp`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image
+              src={`/images/projects/${slug}/architecture.webp`}
+              alt={x.arch.alt}
+              {...ARCH_SIZE[slug]}
+              unoptimized
+            />
+            <span>{next("zoom")} ↗</span>
+          </a>
+        </Block>
+
+        <Block title={x.troublesTitle ?? d("sections.troubles")}>
+          {x.troubles.map((item) => (
+            <div key={item.title} className={styles.trouble}>
+              <h3>{item.title}</h3>
+              {item.results ? <Stats items={item.results} /> : null}
+              <dl className={styles.story}>
+                <div>
+                  <dt>{next("problem")}</dt>
+                  <dd>{item.problem}</dd>
                 </div>
-              </figure>
-              <a
-                className={styles.figureFull}
-                href={project.architecture.src}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {d("architectureFull")} ↗
-              </a>
-            </section>
-          </Reveal>
+                {item.cause ? (
+                  <div>
+                    <dt>{next("cause")}</dt>
+                    <dd>{item.cause}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt>{next("fix")}</dt>
+                  <dd>{item.fix}</dd>
+                </div>
+              </dl>
+              {item.note ? <p className={styles.note}>{item.note}</p> : null}
+              <Links items={item.links} />
+            </div>
+          ))}
+        </Block>
+
+        {x.improve ? (
+          <Block title={d("sections.improve")}>
+            <p>{x.improve.lead}</p>
+            {x.improve.items.map((item) => (
+              <div key={item.title} className={styles.trouble}>
+                <h3>{item.title}</h3>
+                <p className={styles.result}>{item.result}</p>
+                <p>{item.desc}</p>
+                <Links items={item.links} />
+              </div>
+            ))}
+            <p className={styles.note}>
+              {next("limit")}: {x.improve.limit}
+            </p>
+          </Block>
         ) : null}
 
-        <Reveal>
-          <section className={styles.section}>
-            <h2 className={styles.title}>{d("sections.role")}</h2>
-            <div className={styles.groups}>
-              {role.map((group) => (
-                <div key={group.title}>
-                  <h3 className={styles.groupTitle}>{group.title}</h3>
-                  {group.desc ? (
-                    <p className={styles.lead}>{group.desc}</p>
-                  ) : null}
-                  <ul className={`${styles.list} ${styles.sub}`}>
-                    {group.items.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        <Reveal>
-          <section className={styles.section}>
-            <h2 className={styles.title}>{d("sections.troubleshooting")}</h2>
-            <div className={styles.troubles}>
-              {troubles.map((trouble, i) => (
-                <details
-                  key={trouble.title}
-                  className={styles.trouble}
-                  open={i === 0}
-                >
-                  <summary className={styles.troubleHead}>
-                    <span className={styles.number}>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span>{trouble.title}</span>
-                    <ChevronDown
-                      className={styles.chevron}
-                      size={18}
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <dl className={styles.steps2}>
-                    <div>
-                      <dt data-star="situation">{d("labels.situation")}</dt>
-                      <dd>{trouble.situation}</dd>
-                    </div>
-                    {trouble.task ? (
-                      <div>
-                        <dt data-star="task">{d("labels.task")}</dt>
-                        <dd>{trouble.task}</dd>
-                      </div>
-                    ) : null}
-                    {trouble.action.length > 0 ? (
-                      <div>
-                        <dt data-star="action">{d("labels.action")}</dt>
-                        <dd>
-                          <ul className={styles.list}>
-                            {trouble.action.map((line) => (
-                              <li key={line}>{line}</li>
-                            ))}
-                          </ul>
-                        </dd>
-                      </div>
-                    ) : null}
-                    <div>
-                      <dt data-star="outcome">{d("labels.outcome")}</dt>
-                      <dd>
-                        <ul className={styles.list}>
-                          {trouble.outcome.map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                        </ul>
-                      </dd>
-                    </div>
-                  </dl>
-                </details>
-              ))}
-            </div>
-          </section>
-        </Reveal>
-
-        <Reveal>
-          <section className={styles.section}>
-            <h2 className={styles.title}>{d("sections.ai")}</h2>
-            <p className={styles.body}>
-              {d.rich(`${slug}.ai`, { b: (chunks) => <b>{chunks}</b> })}
-            </p>
-          </section>
-        </Reveal>
-
-        <Reveal>
-          <section className={styles.section}>
-            <h2 className={styles.title}>{d("sections.learned")}</h2>
-            <div className={styles.notes}>
-              {learned.map((group) => (
-                <div key={group.title}>
-                  <h3 className={styles.groupTitle}>{group.title}</h3>
-                  <ul className={styles.list}>
-                    {group.items.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        </Reveal>
+        {x.ai ? (
+          <Block title={d("sections.ai")}>
+            <Rows items={x.ai.how} />
+            <h3 className={styles.subtitle}>{x.ai.casesTitle}</h3>
+            <Rows items={x.ai.cases} />
+          </Block>
+        ) : null}
       </article>
 
       <nav className={styles.bottom} aria-label={d("nav")}>

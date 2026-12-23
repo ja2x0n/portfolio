@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Anybody } from "next/font/google";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -8,14 +7,23 @@ import { ThemeProvider } from "next-themes";
 import Footer from "@/components/Footer/Footer";
 import Header from "@/components/Header/Header";
 import PageMask from "@/components/PageMask/PageMask";
+import ReloadToTop from "@/components/ReloadToTop";
 import { siteUrl } from "@/content/site";
 import { routing } from "@/i18n/routing";
 import "@/styles/globals.css";
 
-/** 영문. 굵기(wght)와 폭(wdth) 두 축을 쓰는 가변 폰트다. */
-const latin = Anybody({
-  subsets: ["latin"],
-  axes: ["wdth"],
+/**
+ * 영문. 라틴 글자만 잘라 낸 SUIT 라 한글은 Paperlogy 가 맡는다.
+ * SUIT 는 같은 굵기에서 얇아 보여, 400·600·700 자리에 600·700·800 을 넣는다.
+ * 900 은 히어로 이름용이다.
+ */
+const latin = localFont({
+  src: [
+    { path: "../../fonts/SUIT-600-latin.woff2", weight: "400" },
+    { path: "../../fonts/SUIT-700-latin.woff2", weight: "600" },
+    { path: "../../fonts/SUIT-800-latin.woff2", weight: "700" },
+    { path: "../../fonts/SUIT-900-latin.woff2", weight: "900" },
+  ],
   variable: "--font-latin",
   display: "swap",
 });
@@ -100,6 +108,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             {children}
             <Footer />
             <PageMask />
+            <ReloadToTop />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

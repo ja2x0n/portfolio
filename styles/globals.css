@@ -41,6 +41,9 @@ body {
 :lang(ja) body {
   font-family:
     var(--font-latin), var(--font-ja), var(--font-ko), system-ui, sans-serif;
+  /* 어절 단위로 끊되, 긴 조각이 좁은 화면을 넘치면 그 안에서 끊는다. */
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }
 
 h1,
@@ -85,4 +88,17 @@ img {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* 마지막 줄에 짧은 조각만 남지 않게 줄 길이를 고르게 나눈다. */
+h1,
+h2,
+h3,
+h4,
+p,
+li,
+dd,
+dt,
+figcaption {
+  text-wrap: balance;
 }

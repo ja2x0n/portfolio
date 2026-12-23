@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Reveal from "@/components/Reveal/Reveal";
 import styles from "./Section.module.css";
 
@@ -10,6 +11,8 @@ type Props = {
   reveal?: boolean;
   /** hero: 첫 화면 전체 높이, Header와 같은 좌우 여백으로 화면 폭을 모두 쓴다. */
   variant?: "default" | "hero";
+  /** 가장자리 물감 장식. 내용을 가리지 않게 뒤에 깐다. */
+  paint?: "hero" | "left" | "right";
   children: React.ReactNode;
 };
 
@@ -19,6 +22,7 @@ export default function Section({
   hideTitle,
   reveal = true,
   variant = "default",
+  paint,
   children,
 }: Props) {
   const hero = variant === "hero";
@@ -34,6 +38,18 @@ export default function Section({
       className={hero ? styles.hero : styles.section}
       aria-labelledby={`${id}-title`}
     >
+      {paint ? (
+        <Image
+          className={styles.paint}
+          data-side={paint}
+          src="/images/paint-edge.png"
+          alt=""
+          width={896}
+          height={1280}
+          sizes="30rem"
+          priority={paint === "hero"}
+        />
+      ) : null}
       <div className={hero ? styles.heroInner : styles.inner}>
         {reveal ? (
           <>

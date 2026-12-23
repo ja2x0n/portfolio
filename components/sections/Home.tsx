@@ -20,6 +20,7 @@ export default async function Home() {
       hideTitle
       reveal={false}
       variant="hero"
+      paint="hero"
     >
       <div className={styles.glow} aria-hidden="true">
         <Spotlight className={styles.spot} />
@@ -27,7 +28,7 @@ export default async function Home() {
       <div className={styles.grid} aria-hidden="true" />
       <div className={styles.hero}>
         <div className={styles.meta}>
-          <span className={styles.status}>Frontend Developer</span>
+          <span className={styles.status}>Software Engineer</span>
           <span className={styles.metaRight}>
             © 2026
             <br />
