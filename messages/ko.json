@@ -12,7 +12,8 @@
     "title": "Home",
     "message": "웹과 데스크톱 앱을 만들고, 문제가 생기면 원인을 재현해 고칩니다.",
     "viewProjects": "프로젝트 보기",
-    "github": "GitHub"
+    "github": "GitHub",
+    "characterAlt": "포인터를 움직이면 단정한 셔츠 차림에서 스트릿 패션으로 바뀌는 3D 피규어 캐릭터"
   },
   "About": {
     "title": "About",

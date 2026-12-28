@@ -14,7 +14,13 @@ const STAGGER_MS = 70;
  * 글자 높이에 맞춘 연한 파랑 칸을 대신 보여준다.
  * 선택이 2초 동안 그대로면 먼저 선택한 글자부터 차례로 칸이 사라진다.
  */
-export default function HeroName({ lines }: { lines: string[] }) {
+export default function HeroName({
+  lines,
+  ariaLabel = lines.join(" "),
+}: {
+  lines: [string, string];
+  ariaLabel?: string;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -75,9 +81,13 @@ export default function HeroName({ lines }: { lines: string[] }) {
 
   return (
     // 글자를 칸으로 나누면 한 글자씩 읽힐 수 있어 이름 전체를 이름표로 준다.
-    <h1 ref={ref} className={styles.name} aria-label={lines.join(" ")}>
+    <h1 ref={ref} className={styles.name} aria-label={ariaLabel}>
       {lines.map((line, i) => (
-        <span key={line} className={styles.line} aria-hidden="true">
+        <span
+          key={line}
+          className={`${styles.line} ${i === 0 ? styles.lineTop : styles.lineBottom}`}
+          aria-hidden="true"
+        >
           {/* 줄 사이 공백: 복사하면 "Heo Jae Won"이 되게 한다. */}
           {i > 0 && " "}
           <span>
