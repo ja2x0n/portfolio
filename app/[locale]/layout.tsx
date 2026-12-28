@@ -6,6 +6,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import Footer from "@/components/Footer/Footer";
 import Header from "@/components/Header/Header";
+import IntroReveal from "@/components/IntroReveal/IntroReveal";
+import { INTRO_INIT_SCRIPT } from "@/components/IntroReveal/introInitScript";
 import PageMask from "@/components/PageMask/PageMask";
 import ReloadToTop from "@/components/ReloadToTop";
 import { siteUrl } from "@/content/site";
@@ -128,6 +130,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <meta httpEquiv="Content-Security-Policy" content={csp} />
         )}
         <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_INIT_SCRIPT }} />
       </head>
       <body>
         <ThemeProvider
@@ -140,6 +143,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             {children}
             <Footer />
             <PageMask />
+            <IntroReveal />
             <ReloadToTop />
           </NextIntlClientProvider>
         </ThemeProvider>
