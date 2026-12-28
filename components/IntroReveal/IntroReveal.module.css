@@ -1,0 +1,115 @@
+/* 세션 첫 진입 커튼. html[data-intro] 가 없으면 첫 페인트부터 보이지 않는다. */
+.curtain {
+  --wave-height: clamp(56px, 9vw, 120px);
+  --signature-ink: #1452eb;
+
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+}
+
+:global([data-theme="dark"]) .curtain {
+  --signature-ink: #3e9bff;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.55);
+}
+
+:global(html[data-intro="pending"]) .curtain,
+:global(html[data-intro="revealing"]) .curtain {
+  display: flex;
+  pointer-events: auto;
+  /*
+   * JS 를 못 받아 pending 에 머물러도 화면이 덮인 채로 남지 않게 한다.
+   * 두 상태에 함께 걸어야 늦은 hydration 때 숨긴 커튼이 다시 나타나지 않는다.
+   */
+  animation: giveUp 0s linear 5s forwards;
+}
+
+@keyframes giveUp {
+  to {
+    visibility: hidden;
+  }
+}
+
+.signature {
+  width: min(74vw, 480px);
+  height: auto;
+  overflow: visible;
+  transition:
+    opacity 0.32s ease,
+    transform 0.36s var(--ease-out);
+}
+
+.stroke {
+  stroke: var(--signature-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1.02 1.08;
+  stroke-dashoffset: 1.04;
+  /* 차례가 오기 전에는 round linecap 이 점으로 보이지 않게 숨긴다. */
+  opacity: 0;
+}
+
+:global(html[data-intro="pending"]) .curtain[data-started="true"] .stroke,
+:global(html[data-intro="revealing"]) .curtain[data-started="true"] .stroke {
+  animation:
+    draw-stroke var(--duration) cubic-bezier(0.25, 0.05, 0.35, 1) var(--delay)
+      forwards,
+    show-stroke 0.01s linear var(--delay) forwards;
+}
+
+@keyframes show-stroke {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes draw-stroke {
+  from {
+    stroke-dashoffset: 1.04;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.wave {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: var(--wave-height);
+  fill: var(--surface);
+  pointer-events: none;
+}
+
+.waveEdge {
+  stroke: var(--border);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 위의 pending·revealing 규칙보다 특이도가 높아야 클릭이 통과한다. */
+:global(html[data-intro]) .curtain[data-sweeping="true"] {
+  transform: translate3d(0, calc(-100% - var(--wave-height)), 0);
+  transition: transform 0.62s cubic-bezier(0.76, 0, 0.24, 1);
+  pointer-events: none;
+}
+
+:global(html[data-intro]) .curtain[data-sweeping="true"] .signature {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none !important;
+  }
+}

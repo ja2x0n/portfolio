@@ -12,7 +12,8 @@
     "title": "Home",
     "message": "I build web and desktop apps. When something breaks, I reproduce the cause and fix it.",
     "viewProjects": "View projects",
-    "github": "GitHub"
+    "github": "GitHub",
+    "characterAlt": "3D vinyl figure character that transitions from a dress shirt and tie to street style on pointer movement"
   },
   "About": {
     "title": "About",

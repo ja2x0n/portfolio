@@ -12,7 +12,8 @@
     "title": "Home",
     "message": "Webとデスクトップアプリを作り、問題が起きれば原因を再現して直します。",
     "viewProjects": "プロジェクトを見る",
-    "github": "GitHub"
+    "github": "GitHub",
+    "characterAlt": "ポインターの動きに合わせてシャツ姿からストリートスタイルへ切り替わる3Dフィギュアキャラクター"
   },
   "About": {
     "title": "About",
