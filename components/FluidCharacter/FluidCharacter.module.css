@@ -1,0 +1,97 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px auto 420px;
+  /* content-visibility 의 칠하기 경계에 그림자가 잘리지 않게 여유를 둔다. */
+  overflow: clip;
+  overflow-clip-margin: 48px;
+}
+
+.stage[data-mode="webgl"] {
+  cursor: pointer;
+}
+
+.stage[data-mode="webgl"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 28px rgb(15 20 30 / 0.14));
+}
+
+.base,
+.canvas,
+.paint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.canvas {
+  opacity: 0;
+}
+
+.stage[data-mode="webgl"] .canvas {
+  opacity: 1;
+}
+
+/* 첫 프레임을 그린 뒤 같은 커밋에서 맞바꾼다. 겹치면 외곽선이 두 번 합성된다. */
+.stage[data-mode="webgl"] .base {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  border-radius: var(--space-4);
+  background: none;
+  cursor: pointer;
+}
+
+.paint {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.toggle:focus-visible .paint,
+.toggle[aria-pressed="true"] .paint {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .toggle:hover .paint {
+    opacity: 1;
+  }
+
+  .stage:has(.toggle:hover) .base {
+    opacity: 0;
+  }
+}
+
+/* 실루엣이 달라 겹치면 비쳐 보이므로 물감 버전을 볼 때는 base 를 숨긴다. */
+.stage[data-mode="fallback"] .base {
+  transition: opacity 0.45s ease;
+}
+
+.stage:has(.toggle:focus-visible) .base,
+.stage:has(.toggle[aria-pressed="true"]) .base {
+  opacity: 0;
+}
+
+:global([data-theme="dark"]) .media {
+  filter: drop-shadow(0 20px 36px rgb(0 0 0 / 0.62));
+}
