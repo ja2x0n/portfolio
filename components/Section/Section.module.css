@@ -11,20 +11,33 @@
   padding-inline: var(--content-inline);
 }
 
-/* 첫 화면: Header 바로 아래부터 화면 끝까지 */
+/* 첫 화면. 등고선·캐릭터·이름의 absolute 기준이다. HeroScrollStage 가 화면에 붙인다. */
 .hero {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  display: grid;
-  min-height: 100svh;
-  padding-top: calc(var(--header-height) + var(--space-6));
-  padding-bottom: clamp(var(--space-8), 5vw, var(--space-12));
+  height: 100svh;
 }
 
 .heroInner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* 내용이 길어도 행이 화면보다 커지지 않아야 무대가 줄어든다. */
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  min-height: inherit;
+  padding-top: calc(var(--header-height) + var(--space-6));
+  padding-bottom: clamp(var(--space-8), 5vw, var(--space-12));
   padding-inline: var(--content-inline);
+}
+
+/* 휴대폰 가로처럼 아주 낮은 화면은 한 화면에 담기지 않는다. */
+@media (prefers-reduced-motion: reduce),
+  (max-width: 1023px) and (max-height: 599px) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+  }
 }
 
 .title {
@@ -43,64 +56,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* 가장자리 물감. 섹션 밖으로는 나가지 않고 글자 뒤에 옅게 깔린다. */
-.section:has(> .paint),
-.hero:has(> .paint) {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-}
-
-.paint {
-  position: absolute;
-  top: 0;
-  z-index: -1;
-  width: auto;
-  height: 100%;
-  max-height: 30rem;
-  object-fit: contain;
-  pointer-events: none;
-  user-select: none;
-  opacity: 0.34;
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-}
-
-.paint[data-side="hero"] {
-  right: -2.5rem;
-  max-height: none;
-  transform: scaleX(-1);
-  opacity: 0.56;
-}
-
-.paint[data-side="left"] {
-  top: 2rem;
-  left: -4.25rem;
-}
-
-.paint[data-side="right"] {
-  top: 2.5rem;
-  right: -4.25rem;
-  transform: scaleX(-1);
-}
-
-@media (max-width: 1180px) {
-  .paint:not([data-side="hero"]) {
-    display: none;
-  }
-
-  .paint[data-side="hero"] {
-    right: -3rem;
-    opacity: 0.34;
-  }
-}
-
-@media (max-width: 767px) {
-  .paint[data-side="hero"] {
-    top: calc(var(--header-height) + 2rem);
-    right: -3.5rem;
-    height: 58%;
-    opacity: 0.24;
-  }
 }

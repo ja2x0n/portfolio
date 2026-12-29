@@ -8,6 +8,7 @@ import Footer from "@/components/Footer/Footer";
 import Header from "@/components/Header/Header";
 import IntroReveal from "@/components/IntroReveal/IntroReveal";
 import { INTRO_INIT_SCRIPT } from "@/components/IntroReveal/introInitScript";
+import SmoothScroll from "@/components/motion/SmoothScroll";
 import PageMask from "@/components/PageMask/PageMask";
 import ReloadToTop from "@/components/ReloadToTop";
 import { siteUrl } from "@/content/site";
@@ -122,6 +123,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html
       lang={locale}
+      data-scroll-behavior="smooth"
       className={`${latin.variable} ${korean.variable}`}
       suppressHydrationWarning
     >
@@ -144,6 +146,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <Footer />
             <PageMask />
             <IntroReveal />
+            <SmoothScroll />
             <ReloadToTop />
           </NextIntlClientProvider>
         </ThemeProvider>

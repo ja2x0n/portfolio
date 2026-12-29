@@ -1,0 +1,36 @@
+.seq [data-step],
+.seq[data-step] {
+  --step: 1;
+}
+.seq [data-step="2"] {
+  --step: 2;
+}
+.seq [data-step="3"] {
+  --step: 3;
+}
+.seq [data-step="4"] {
+  --step: 4;
+}
+
+.seq[data-seq="wait"] [data-step],
+.seq[data-seq="wait"][data-step] {
+  opacity: 0;
+  translate: var(--seq-from, 0 14px);
+  transition: none;
+}
+
+.seq[data-seq="play"] [data-step],
+.seq[data-seq="play"][data-step] {
+  transition:
+    opacity var(--seq-dur, 0.68s) var(--ease-out),
+    translate var(--seq-dur, 0.68s) var(--ease-out);
+  transition-delay: calc(
+    (var(--step) - 1) * var(--seq-gap) + var(--seq-delay, 0ms)
+  );
+}
+
+/* 키보드로 먼저 닿은 곳은 기다리지 않고 보여 준다. */
+.seq[data-seq]:focus-within [data-step] {
+  opacity: 1;
+  translate: none;
+}

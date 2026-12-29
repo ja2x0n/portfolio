@@ -1,0 +1,66 @@
+/* 바깥 박스 없는 로고 도크. 로고를 받치는 유리 타일만 둔다. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+  margin: 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  background: var(--glass-plate-bg);
+  box-shadow: var(--glass-rim);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  transform-origin: center bottom;
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.name {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+  }
+
+  .plate {
+    /* 칸보다 커지면 타일이 본문 폭 밖으로 나간다. */
+    width: min(100%, clamp(5.5rem, 9.5vw, 7.25rem));
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .logo {
+    width: clamp(48px, 5.8vw, 72px);
+    height: clamp(48px, 5.8vw, 72px);
+  }
+}

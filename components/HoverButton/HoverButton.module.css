@@ -34,16 +34,20 @@
 }
 
 .primary {
-  --fill: color-mix(in srgb, var(--accent) 68%, #000000);
+  --fill: color-mix(in srgb, var(--accent-fill) 72%, #000000);
   --icon-move: translateX(4px);
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #ffffff;
 }
 
 .secondary {
   --fill: var(--foreground);
   --icon-move: translate(3px, -3px);
-  border-color: var(--border);
+  border-color: var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim);
   color: var(--foreground);
 }
 
@@ -54,6 +58,8 @@
   min-height: 48px;
   border-color: rgb(255 255 255 / 0.4);
   background: rgb(0 0 0 / 0.4);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: #ffffff;
 }
 
@@ -82,6 +88,23 @@
 
 .reverse {
   flex-direction: row-reverse;
+  --icon-move: translateX(-4px);
+}
+
+.button[data-project-switch="next"] {
+  --icon-move: translateX(4px);
+}
+
+.sm {
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px 0 16px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.sm.reverse {
+  padding: 0 16px 0 14px;
 }
 
 /* 글자 롤링: 두 줄을 겹쳐 두고, 호버 시 위로 한 칸 올린다. */

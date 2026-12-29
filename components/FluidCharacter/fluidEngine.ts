@@ -1,4 +1,5 @@
 /** React 에 의존하지 않는 WebGL 유체 물감 + 2.5D 합성 엔진. */
+import { isSoftwareWebGL } from "../webglSoftware";
 import * as shaders from "./fluidShaders";
 
 export type FluidAssetUrls = {
@@ -13,8 +14,6 @@ export interface FluidEngineCallbacks {
   onReady: (tier: FluidSimulationTier) => void;
   onFallback: (reason: string) => void;
   onWashChange?: (revealed: boolean) => void;
-  /** 매 프레임 보간된 포인터 (-1..1). 변화가 거의 없으면 부르지 않는다. */
-  onPointerParallax?: (x: number, y: number) => void;
 }
 
 type GL = WebGLRenderingContext | WebGL2RenderingContext;
@@ -60,7 +59,6 @@ export class FluidEngine {
   washProgress = 0;
   private washTime = 0;
   private lastSpray = 0;
-  private sentParallax = { x: 0, y: 0 };
 
   private gl: GL;
   private tier: FluidSimulationTier = "trail8";
@@ -105,12 +103,17 @@ export class FluidEngine {
       premultipliedAlpha: true,
       powerPreference: "high-performance",
       preserveDrawingBuffer: false,
+      failIfMajorPerformanceCaveat: true,
     };
     const gl: GL | null =
       canvas.getContext("webgl2", attributes) ??
       canvas.getContext("webgl", attributes);
     if (!gl || gl.isContextLost()) {
       callbacks.onFallback("webgl-unavailable");
+      return null;
+    }
+    if (isSoftwareWebGL(gl)) {
+      callbacks.onFallback("software-webgl");
       return null;
     }
     let engine: FluidEngine | null = null;
@@ -667,13 +670,6 @@ export class FluidEngine {
     const ease = 1 - Math.exp(-8 * dt);
     this.smooth.x += (this.target.x - this.smooth.x) * ease;
     this.smooth.y += (this.target.y - this.smooth.y) * ease;
-
-    const { x, y } = this.smooth;
-    const sent = this.sentParallax;
-    if (Math.abs(x - sent.x) >= 0.0005 || Math.abs(y - sent.y) >= 0.0005) {
-      this.sentParallax = { x, y };
-      this.callbacks.onPointerParallax?.(x, y);
-    }
 
     const step = dt / WASH_S;
     this.washTime = clamp(

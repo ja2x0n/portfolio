@@ -1,8 +1,8 @@
 "use client";
 
 import { motion, useScroll } from "motion/react";
-import { useSyncExternalStore } from "react";
-import { Link } from "@/i18n/navigation";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
 import LanguageSwitch from "./LanguageSwitch";
 import ThemeToggle from "./ThemeToggle";
 import styles from "./Header.module.css";
@@ -13,7 +13,7 @@ const sections = [
   ["values", "Values"],
   ["stack", "Stack"],
   ["projects", "Projects"],
-  ["experience", "Awards"],
+  ["experience", "Experience"],
   ["contact", "Contact"],
 ] as const;
 
@@ -22,8 +22,37 @@ function subscribeScroll(onChange: () => void) {
   return () => window.removeEventListener("scroll", onChange);
 }
 
+/** 화면 세로 중심에 걸린 섹션. 메인 페이지가 아니면 없다. */
+function useActiveSection() {
+  const home = usePathname() === "/";
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!home) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          setActiveId((current) => {
+            if (isIntersecting) return target.id;
+            return current === target.id ? null : current;
+          });
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    for (const [id] of sections) {
+      const node = document.getElementById(id);
+      if (node) observer.observe(node);
+    }
+    return () => observer.disconnect();
+  }, [home]);
+
+  return home ? activeId : null;
+}
+
 export default function Header() {
   const { scrollYProgress } = useScroll();
+  const activeId = useActiveSection();
   // 새로고침으로 페이지 중간에서 시작해도 현재 위치를 바로 반영한다.
   const scrolled = useSyncExternalStore(
     subscribeScroll,
@@ -39,7 +68,13 @@ export default function Header() {
         </Link>
         <nav className={styles.nav} aria-label="Sections" lang="en">
           {sections.map(([id, label]) => (
-            <Link key={id} href={`/#${id}`} className={styles.link}>
+            <Link
+              key={id}
+              href={`/#${id}`}
+              className={styles.link}
+              data-active={activeId === id}
+              aria-current={activeId === id ? "location" : undefined}
+            >
               <span className={styles.linkRoll}>
                 <span>{label}</span>
                 <span aria-hidden="true">{label}</span>
