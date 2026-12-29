@@ -1,12 +1,12 @@
-import Image from "next/image";
 import Reveal from "@/components/Reveal/Reveal";
 import { Link } from "@/i18n/navigation";
+import ProjectThumbSlider, { type ThumbSlide } from "./ProjectThumbSlider";
 import styles from "./ProjectList.module.css";
 
 type Item = {
   slug: string;
   name: string;
-  image: string;
+  slides: ThumbSlide[];
   summary: string;
   role: string;
   /** 상세의 주요 성과 중 첫 항목 */
@@ -28,19 +28,24 @@ function Value({ text }: { text: string }) {
 export default function ProjectList({
   items,
   viewDetail,
+  prevSlide,
+  nextSlide,
 }: {
   items: Item[];
   viewDetail: string;
+  prevSlide: string;
+  nextSlide: string;
 }) {
   return (
     <div className={styles.list}>
       {items.map((item, i) => (
         <article key={item.slug} className={styles.row}>
-          {/* PageMask 가 이 자리와 이미지 비율을 재서 상세를 열고 닫는다. */}
-          <div className={styles.visual} data-card-slug={item.slug}>
-            {/* 원본 그대로 내보낸다. 글자가 든 화면은 다시 압축하면 흐려진다. */}
-            <Image src={item.image} alt="" fill unoptimized draggable={false} />
-          </div>
+          <ProjectThumbSlider
+            slug={item.slug}
+            slides={item.slides}
+            prevLabel={prevSlide}
+            nextLabel={nextSlide}
+          />
           <div>
             <Reveal>
               <p className={styles.number}>{String(i + 1).padStart(2, "0")}</p>

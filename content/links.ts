@@ -15,11 +15,6 @@ export const channels = [
     href: "https://www.linkedin.com/in/%EC%9E%AC%EC%9B%90-%ED%97%88-1333233a1/",
     label: "LinkedIn",
   },
-  {
-    id: "instagram",
-    href: "https://www.instagram.com/7aexo_/",
-    label: "Instagram",
-  },
 ] as const;
 
 export const githubUrl = "https://github.com/ja2x0n";
