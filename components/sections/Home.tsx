@@ -1,7 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import FluidCharacter from "@/components/FluidCharacter/FluidCharacter";
-import HeroBackdrop from "@/components/HeroBackdrop/HeroBackdrop";
 import HoverButton from "@/components/HoverButton/HoverButton";
 import Section from "@/components/Section/Section";
 import { githubUrl } from "@/content/links";
@@ -25,13 +24,13 @@ export default async function Home() {
   return (
     <Section
       id="home"
+      anchored={false}
       title={t("title")}
       hideTitle
       reveal={false}
       variant="hero"
     >
-      <HeroBackdrop className={styles.backdrop} />
-      <div className={styles.hero}>
+      <div className={styles.hero} data-hero-content>
         <div className={styles.meta}>
           <span className={styles.status}>Software Engineer</span>
           <span className={styles.metaRight}>

@@ -17,24 +17,26 @@
   },
   "About": {
     "title": "About",
-    "greeting": "Hi, I'm Heo Jae Won, a software engineer.",
-    "body": [
-      "I look at the whole path from screens to server connections and release. I build fast with AI and check the result on real devices.",
-      "I write down causes and the reasons for each fix. I have led a project team six times."
+    "greeting": [
+      "I find everyday problems myself",
+      "and turn them into shipped services."
     ],
-    "photoAlt": "Profile photo of Heo Jae Won",
-    "stats": [
+    "body": "My projects began with problems close to me: focus, teams, drinking water.",
+    "specs": [
       {
         "value": "66",
-        "label": "Feedback responses"
+        "label": "On-site reviews, SoftWave 2026",
+        "detail": "Led to a simpler end screen and longer input"
       },
       {
-        "value": "3",
-        "label": "Shipped services"
+        "value": "3+",
+        "label": "Apps and sites shipped",
+        "detail": "FocusOn\u00a00.1.3 · CapTeam · 한잔해\u00a01.0.1"
       },
       {
-        "value": "45",
-        "label": "Tech blog posts"
+        "value": "50+",
+        "label": "Tech blog posts",
+        "detail": "Tistory · velog"
       }
     ]
   },
@@ -44,30 +46,42 @@
       "I don't stop at building it,",
       "I check and fix it to the end"
     ],
-    "items": [
+    "rows": [
       {
-        "title": "Building products",
-        "points": [
-          "Web services, Electron apps and a Chrome extension",
-          "Login tokens kept away from the screen layer",
-          "Server API contracts agreed with the team"
-        ]
+        "slug": "focuson",
+        "kind": "number",
+        "title": "HTTP connection pooling",
+        "method": "Idle connections kept 12s and reused for reads",
+        "from": "697.7",
+        "to": "361.3ms",
+        "meta": "FocusOn · Home data display p50"
       },
       {
-        "title": "Problems and performance",
-        "points": [
-          "Fixed a login bug caused by concurrent requests",
-          "Home data loading p50 697.7\u00a0→\u00a0361.3ms",
-          "Dropped frames 31.2\u00a0→\u00a00.4%"
-        ]
+        "slug": "hanzanhae",
+        "kind": "number",
+        "title": "MediaPipe in a Web Worker",
+        "method": "Cup, face and pose analysis off the UI thread",
+        "from": "31.2",
+        "to": "0.4%",
+        "meta": "한잔해 · Dropped frames (120Hz, fake input)"
       },
       {
-        "title": "Release and improvement",
-        "points": [
-          "Automated signing, notarization and release",
-          "Field feedback carried into the next version",
-          "Reproduced and fixed defects in AI-assisted code"
-        ]
+        "slug": "focuson",
+        "kind": "number",
+        "title": "WebP image conversion",
+        "method": "Converted to 2× WebP and cleaned up images",
+        "from": "30.92",
+        "to": "1.13MB",
+        "meta": "FocusOn · App image size"
+      },
+      {
+        "slug": "capteam",
+        "kind": "text",
+        "title": "Incremental team results",
+        "method": "Shows progress and adds each finished team",
+        "from": "After all finish",
+        "to": "As each finishes",
+        "meta": "CapTeam · When results appear"
       }
     ]
   },
@@ -80,6 +94,8 @@
     "role": "Role",
     "stack": "Stack",
     "viewDetail": "View details",
+    "prev": "Previous project",
+    "next": "Next project",
     "items": {
       "focuson": {
         "summary": "An AI study focus assistant that helps you notice the moment your attention slips",
@@ -106,10 +122,12 @@
       "info": "Project information",
       "cause": "Cause",
       "problem": "Problem",
+      "approach": "The approach",
       "fix": "Fix",
       "limit": "Remaining limits",
       "highlights": "Highlights",
-      "zoom": "View full size"
+      "zoom": "View full size",
+      "service": "The service"
     },
     "sections": {
       "background": "The problem",
@@ -125,6 +143,7 @@
         "People noticed they had lost focus only long after it happened.",
         "In a survey of 144 responses, 88.9% lost focus at least sometimes, and 63.9% noticed it several minutes later or more."
       ],
+      "approach": "Instead of blocking the screen, we chose to alert people when they drift so they come back on their own. Apps, tabs and gaze are judged together, and camera video is analyzed only on the device.",
       "intro": "Set your tasks and start a session. FocusOn looks at your screen, tabs and gaze to judge whether you left your study. A macOS app and a Chrome extension work together.",
       "role": [
         {
@@ -305,27 +324,29 @@
       },
       "highlights": [
         {
-          "value": "697.7\u00a0→\u00a0361.3ms",
-          "label": "Home data load time (production median)"
+          "value": "697.7 → 361.3ms",
+          "label": "Home data display time (p50, production)"
         },
         {
-          "value": "66\u00a0· 4.6/5",
-          "label": "On-site feedback at SoftWave and average rating"
+          "value": "66 · 4.6/5",
+          "label": "On-site reviews, SoftWave 2026"
         },
         {
-          "value": "30.92\u00a0→\u00a01.13MB",
-          "label": "App image size"
+          "value": "30.92 → 1.13MB",
+          "label": "App image size (-96.3%)"
         },
         {
-          "value": "4 releases",
-          "label": "With automated signing and Apple notarization"
+          "value": "v0.1.0 → v0.1.3",
+          "label": "Automated code signing and Apple notarization"
         }
       ]
     },
     "capteam": {
       "background": [
-        "Friends teaming up left roles lopsided, and teachers assigning teams had to compare each student's role, skills and style at once. After teams were set, notices, chats, plans and logs were scattered."
+        "Friends teaming up left roles lopsided, and team work got scattered.",
+        "Teachers assigning teams had to compare each student's role, skills and style at once. After teams were set, notices, chats, plans and logs were in different places."
       ],
+      "approach": "A survey collects skills and working style, AI suggests teams, and the teacher reads the reasons and decides. Chat, notices, logs and project plans after that live in one place.",
       "intro": "A web service that analyzes students by survey, suggests teams and carries on into team work. It was deployed for 59 students and 2 teachers at school.",
       "role": [
         {
@@ -410,12 +431,12 @@
           "label": "2026 school capstone project (team award)"
         },
         {
-          "value": "59",
-          "label": "Students the service was deployed for (plus 2 teachers)"
+          "value": "School release",
+          "label": "Deployed for 59 students and 2 teachers"
         },
         {
           "value": "FIX 2026",
-          "label": "Exhibited at the ICT expo, EXCO Daegu"
+          "label": "Exhibited at the ICT expo (EXCO, Daegu)"
         }
       ]
     },
@@ -423,6 +444,7 @@
       "background": [
         "When absorbed in work, I kept missing the time to drink water."
       ],
+      "approach": "I put a pot on the screen so it stays visible during work, and counted sips so there is no amount to write down each time. The camera recognizes drinking, and records are saved only on the Mac.",
       "intro": "A macOS app where caring for a pot at the edge of your screen reminds you to drink. Released for Apple Silicon.",
       "role": [
         {
@@ -507,23 +529,24 @@
       ],
       "highlights": [
         {
-          "value": "31.2\u00a0→\u00a00.4%",
+          "value": "31.2 → 0.4%",
           "label": "Dropped frames (120Hz, fake camera input)"
         },
         {
-          "value": "60\u00a0→\u00a00",
-          "label": "Tasks blocked over 50ms in 15 seconds"
+          "value": "60 → 0",
+          "label": "Tasks over 50ms (15s sample)"
         },
         {
-          "value": "v1.0.1",
-          "label": "Signed, notarized, auto-update verified"
+          "value": "v1.0.0 → v1.0.1",
+          "label": "Auto-update verified on signed, notarized builds"
         },
         {
           "value": "Solo",
-          "label": "From planning to release"
+          "label": "Planning · Architecture · UI · Electron · Release"
         }
       ]
-    }
+    },
+    "aiSteps": ["Design", "Build · Review", "Device testing"]
   },
   "Experience": {
     "title": "Experience",

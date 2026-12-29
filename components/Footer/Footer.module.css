@@ -1,14 +1,24 @@
 /*
- * 배경과 글자색을 뒤집는다. 본문이 여기서 끝났다는 신호다.
+ * 두 테마 모두 딥 옵시디언. 본문이 여기서 끝났다는 신호다.
  * 위쪽 모서리만 둥글려 본문 위에 얹힌 판처럼 보이게 한다.
  */
 .footer {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
   border-radius: 28px 28px 0 0;
-  background: var(--foreground);
-  color: var(--background);
+  background: #050507;
+  color: #f2f3f5;
+}
+
+:global([data-theme="dark"]) .footer {
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 
 .inner {
+  position: relative;
+  z-index: 1;
   padding: var(--space-8) var(--content-inline);
 }
 
@@ -31,11 +41,11 @@
   letter-spacing: var(--tracking-tight);
 }
 
-/* 뒤집힌 바탕 위의 흐린 글자. 토큰 색을 그대로 쓰면 대비가 무너진다. */
+/* 어두운 바탕 위의 흐린 글자. 테마 토큰은 라이트 모드에서 대비가 무너진다. */
 .note,
 .rights,
 .navTitle {
-  color: color-mix(in srgb, var(--background) 68%, var(--foreground));
+  color: rgb(242 243 245 / 0.68);
 }
 
 .note {
@@ -86,9 +96,7 @@
   font-size: var(--text-lg);
   font-weight: 600;
   text-decoration: none;
-  transition:
-    background-size 0.45s var(--ease-out),
-    translate 0.35s var(--ease-out);
+  transition: background-size 0.45s var(--ease-out);
 }
 
 .link:focus-visible,
@@ -102,7 +110,6 @@
 @media (hover: hover) {
   .link:hover {
     background-size: 100% 1.5px;
-    translate: 3px 0;
   }
 }
 
@@ -114,7 +121,7 @@
   gap: var(--space-4);
   margin-top: var(--space-6);
   padding-top: var(--space-4);
-  border-top: 1px solid color-mix(in srgb, var(--background) 20%, transparent);
+  border-top: 1px solid rgb(255 255 255 / 0.16);
 }
 
 .rights {
@@ -139,15 +146,12 @@
   height: 52px;
   border-radius: 16px;
   color: inherit;
-  transition:
-    background 0.25s ease,
-    scale 0.25s var(--ease-out);
+  transition: background 0.25s ease;
 }
 
 @media (hover: hover) {
   .social:hover {
-    background: color-mix(in srgb, var(--background) 14%, transparent);
-    scale: 1.06;
+    background: rgb(255 255 255 / 0.12);
   }
 }
 
@@ -167,17 +171,9 @@
   transition: opacity 0.25s ease;
 }
 
-.toTop svg {
-  transition: translate 0.35s var(--ease-out);
-}
-
 @media (hover: hover) {
   .toTop:hover {
     opacity: 0.6;
-  }
-
-  .toTop:hover svg {
-    translate: 0 -3px;
   }
 }
 
@@ -193,7 +189,14 @@
   }
 
   .socials {
+    flex-wrap: wrap;
     order: -1;
+  }
+
+  /* 여섯 개가 360px 폭에서도 한 줄에 선다. */
+  .social {
+    width: 44px;
+    height: 44px;
   }
 
   .toTop {

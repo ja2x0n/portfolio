@@ -17,6 +17,16 @@ html {
   overscroll-behavior-y: none;
 }
 
+/* 관성 스크롤(SmoothScroll)이 켜진 동안에는 브라우저의 부드러운 이동을 끈다. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 /* 라틴 글자는 --font-latin, 한글은 --font-ko 가 맡는다. */
 body {
   margin: 0;

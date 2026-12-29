@@ -1,7 +1,8 @@
 import { ArrowUp, Mail } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { FaLinkedinIn } from "react-icons/fa6";
-import { SiGithub, SiInstagram, SiVelog } from "react-icons/si";
+import { SiGithub, SiInstagram, SiTistory, SiVelog } from "react-icons/si";
+import backdrop from "@/components/HeroBackdrop/HeroBackdrop.module.css";
 import { channels, email } from "@/content/links";
 import { Link } from "@/i18n/navigation";
 import styles from "./Footer.module.css";
@@ -10,6 +11,7 @@ import styles from "./Footer.module.css";
 const icons: Record<string, React.ComponentType<{ size?: number }>> = {
   github: SiGithub,
   velog: SiVelog,
+  tistory: SiTistory,
   linkedin: FaLinkedinIn,
   instagram: SiInstagram,
 };
@@ -18,7 +20,7 @@ const navIds = ["about", "projects", "contact"] as const;
 
 /**
  * 메인과 상세 페이지 아래에 공통으로 붙는다.
- * 배경과 글자색을 뒤집어 본문이 여기서 끝났다는 것을 보여 준다.
+ * 두 테마 모두 옵시디언 바탕의 판으로 본문이 여기서 끝났다는 것을 보여 준다.
  */
 export default async function Footer() {
   const t = await getTranslations("Footer");
@@ -26,6 +28,7 @@ export default async function Footer() {
 
   return (
     <footer className={styles.footer}>
+      <div className={backdrop.lines} aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.top}>
           <div className={styles.intro}>

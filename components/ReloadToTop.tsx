@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { scrollToTarget } from "@/components/motion/SmoothScroll";
 
 /** 새로고침하면 이전 위치나 #앵커가 아니라 맨 위에서 시작한다. */
 export default function ReloadToTop() {
@@ -9,7 +10,7 @@ export default function ReloadToTop() {
     if ((entry as PerformanceNavigationTiming)?.type === "reload") {
       const { pathname, search } = location;
       history.replaceState(history.state, "", pathname + search);
-      window.scrollTo({ top: 0, behavior: "instant" });
+      scrollToTarget(0, { immediate: true });
     }
 
     // 문서를 떠날 때만 manual 이어야 한다. 늘 켜 두면 뒤로가기 위치를 잃는다.

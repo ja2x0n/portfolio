@@ -9,6 +9,7 @@ export const email = "ja2x0n09@gmail.com";
 export const channels = [
   { id: "github", href: "https://github.com/ja2x0n", label: "GitHub" },
   { id: "velog", href: "https://velog.io/@ja2x0n/posts", label: "velog" },
+  { id: "tistory", href: "https://ja2x0n.tistory.com/", label: "Tistory" },
   {
     id: "linkedin",
     href: "https://www.linkedin.com/in/%EC%9E%AC%EC%9B%90-%ED%97%88-1333233a1/",

@@ -1,56 +1,58 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { TOPO_FRAG, TOPO_VERT } from "./topoShaders";
+import { TOPO_FRAG, TOPO_LINES_FRAG, TOPO_VERT } from "./topoShaders";
+import { isSoftwareWebGL } from "../webglSoftware";
 import styles from "./HeroBackdrop.module.css";
 
 type Mode = "webgl" | "fallback";
 type GL = WebGLRenderingContext | WebGL2RenderingContext;
 
-const UNIFORMS = [
-  "uResolution",
-  "uAspect",
-  "uPointer",
-  "uHover",
-  "uDarkMode",
-] as const;
+/** 물결이 화면을 지나는 시간(초) */
+const PULSE_S = 1.5;
 
-/** 셰이더·프로그램·버퍼를 만든다. 실패하면 null. */
-function createPipeline(gl: GL) {
+function link(gl: GL, source: string) {
   const program = gl.createProgram();
-  const buffer = gl.createBuffer();
-  const shaders = (
-    [
-      [gl.VERTEX_SHADER, TOPO_VERT],
-      [gl.FRAGMENT_SHADER, TOPO_FRAG],
-    ] as const
-  ).map(([type, source]) => {
+  for (const [type, code] of [
+    [gl.VERTEX_SHADER, TOPO_VERT],
+    [gl.FRAGMENT_SHADER, source],
+  ] as const) {
     const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
+    gl.shaderSource(shader, code);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
-    return shader;
-  });
-
-  const dispose = () => {
-    shaders.forEach((shader) => gl.deleteShader(shader));
-    gl.deleteProgram(program);
-    gl.deleteBuffer(buffer);
-  };
-
+    gl.deleteShader(shader);
+  }
   gl.bindAttribLocation(program, 0, "aPos");
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.info(
-      "HeroBackdrop fallback:",
-      gl.getProgramInfoLog(program),
-      ...shaders.map((shader) => gl.getShaderInfoLog(shader)),
-    );
+  return program;
+}
+
+/** 셰이더·버퍼와, 선 모양을 저장할 텍스처를 만든다. 실패하면 null. */
+function createPipeline(gl: GL) {
+  const lines = link(gl, TOPO_LINES_FRAG);
+  const tint = link(gl, TOPO_FRAG);
+  const buffer = gl.createBuffer();
+  const texture = gl.createTexture();
+  const target = gl.createFramebuffer();
+
+  const dispose = () => {
+    gl.deleteProgram(lines);
+    gl.deleteProgram(tint);
+    gl.deleteBuffer(buffer);
+    gl.deleteTexture(texture);
+    gl.deleteFramebuffer(target);
+  };
+
+  const broken = [lines, tint].find(
+    (program) => !gl.getProgramParameter(program, gl.LINK_STATUS),
+  );
+  if (broken) {
+    console.info("HeroBackdrop fallback:", gl.getProgramInfoLog(broken));
     dispose();
     return null;
   }
 
-  gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(
     gl.ARRAY_BUFFER,
@@ -60,14 +62,19 @@ function createPipeline(gl: GL) {
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  const uniform = Object.fromEntries(
-    UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
-  ) as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  for (const [name, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.NEAREST],
+    [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, name, value);
 
-  return { uniform, dispose };
+  return { lines, tint, target, texture, dispose, key: "" };
 }
 
-export default function HeroBackdrop({ className }: { className?: string }) {
+export default function HeroBackdrop() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<Mode>("webgl");
@@ -86,11 +93,16 @@ export default function HeroBackdrop({ className }: { className?: string }) {
       antialias: false,
       depth: false,
       stencil: false,
+      failIfMajorPerformanceCaveat: true,
     };
     const gl: GL | null =
       canvas.getContext("webgl2", attributes) ??
       canvas.getContext("webgl", attributes);
     if (!gl || gl.isContextLost()) {
+      report("fallback");
+      return;
+    }
+    if (isSoftwareWebGL(gl)) {
       report("fallback");
       return;
     }
@@ -108,19 +120,62 @@ export default function HeroBackdrop({ className }: { className?: string }) {
     let onScreen = true;
     const pointer = { x: 0.5, y: 0.5 };
     const target = { x: 0.5, y: 0.5 };
-    let insideHero = false;
+    let inWindow = false;
     let hover = 0;
+    // 히어로와 About 이 바뀔 때 물결이 한 번 지나간다. 되돌아갈 때는 안으로 모인다.
+    const stage = document.querySelector<HTMLElement>("[data-phase]");
+    let pulse = 0;
+    let pulseGoal = 0;
 
     const draw = () => {
       if (!pipeline) return;
-      const { uniform } = pipeline;
+      const { lines, tint, target, texture } = pipeline;
       const { width, height } = canvas;
+      const at = (program: WebGLProgram, name: string) =>
+        gl.getUniformLocation(program, name);
       gl.viewport(0, 0, width, height);
-      gl.uniform2f(uniform.uResolution, width, height);
-      gl.uniform1f(uniform.uAspect, width / height);
-      gl.uniform2f(uniform.uPointer, pointer.x, pointer.y);
-      gl.uniform1f(uniform.uHover, hover);
-      gl.uniform1f(uniform.uDarkMode, html.dataset.theme === "dark" ? 1 : 0);
+
+      // 물결이 끝난 0 과 1 은 모양이 같다.
+      const key = `${width}x${height}:${pulse % 1}`;
+      if (pipeline.key !== key) {
+        if (!pipeline.key.startsWith(`${width}x${height}:`))
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            width,
+            height,
+            0,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            null,
+          );
+        pipeline.key = key;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+        gl.framebufferTexture2D(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_2D,
+          texture,
+          0,
+        );
+        gl.useProgram(lines);
+        gl.uniform2f(at(lines, "uResolution"), width, height);
+        gl.uniform1f(at(lines, "uAspect"), width / height);
+        gl.uniform1f(at(lines, "uPulse"), pulse);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+
+      gl.useProgram(tint);
+      gl.uniform1f(at(tint, "uAspect"), width / height);
+      gl.uniform2f(at(tint, "uPointer"), pointer.x, pointer.y);
+      gl.uniform1f(at(tint, "uHover"), hover);
+      gl.uniform1f(at(tint, "uPulse"), pulse);
+      gl.uniform1f(
+        at(tint, "uDarkMode"),
+        html.dataset.theme === "dark" ? 1 : 0,
+      );
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -132,11 +187,14 @@ export default function HeroBackdrop({ className }: { className?: string }) {
       const dt = last ? Math.min((now - last) / 1000, 0.05) : 1 / 60;
       last = now;
       const follow = 1 - Math.exp(-14 * dt);
-      const goal = insideHero ? 1 : 0;
+      const goal = inWindow ? 1 : 0;
       pointer.x += (target.x - pointer.x) * follow;
       pointer.y += (target.y - pointer.y) * follow;
       hover += (goal - hover) * (1 - Math.exp(-6 * dt));
+      const wave = dt / PULSE_S;
+      pulse += Math.max(-wave, Math.min(wave, pulseGoal - pulse));
       const settled =
+        pulse === pulseGoal &&
         Math.abs(goal - hover) < 0.002 &&
         Math.hypot(target.x - pointer.x, target.y - pointer.y) < 0.0005;
       if (settled) hover = goal;
@@ -168,6 +226,13 @@ export default function HeroBackdrop({ className }: { className?: string }) {
     const theme = new MutationObserver(draw);
     theme.observe(html, { attributeFilter: ["data-theme"] });
 
+    const phase = new MutationObserver(() => {
+      pulseGoal = stage?.dataset.phase === "about" ? 1 : 0;
+      if (reduced.matches) pulse = pulseGoal;
+      wakeUp();
+    });
+    if (stage) phase.observe(stage, { attributeFilter: ["data-phase"] });
+
     const visibility = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       sync();
@@ -179,7 +244,7 @@ export default function HeroBackdrop({ className }: { className?: string }) {
       "change",
       () => {
         hover = 0;
-        insideHero = false;
+        inWindow = false;
         sync();
         draw();
       },
@@ -199,7 +264,7 @@ export default function HeroBackdrop({ className }: { className?: string }) {
           // 잦아든 뒤 다시 들어오면 이전 위치에서 날아오지 않게 바로 옮긴다.
           if (hover < 0.05) Object.assign(pointer, target);
         }
-        insideHero = inside;
+        inWindow = inside;
         wakeUp();
       },
       { signal, passive: true },
@@ -208,7 +273,7 @@ export default function HeroBackdrop({ className }: { className?: string }) {
     html.addEventListener(
       "pointerleave",
       () => {
-        insideHero = false;
+        inWindow = false;
         wakeUp();
       },
       { signal },
@@ -241,6 +306,7 @@ export default function HeroBackdrop({ className }: { className?: string }) {
       cancelAnimationFrame(raf);
       resize.disconnect();
       theme.disconnect();
+      phase.disconnect();
       visibility.disconnect();
       // Strict Mode 재실행이 같은 컨텍스트를 다시 쓰므로 loseContext 는 부르지 않는다.
       pipeline?.dispose();
@@ -251,9 +317,7 @@ export default function HeroBackdrop({ className }: { className?: string }) {
     <div
       ref={rootRef}
       aria-hidden="true"
-      className={
-        className ? `${styles.backdrop} ${className}` : styles.backdrop
-      }
+      className={styles.backdrop}
       data-backdrop={mode}
     >
       <canvas ref={canvasRef} className={styles.canvas} />

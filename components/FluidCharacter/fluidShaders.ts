@@ -272,8 +272,8 @@ void main() {
   vec4 v = texture2D(uVelocityTex, vUv);
   vec2 vel = (uTrail8Mode > 0.5) ? (v.gb - 0.5) * ${VEL_RANGE} : v.xy;
   vec2 refrUv = clamp(
-    parallaxUv - normal * 0.006 * edge - vel * 0.003 * (0.35 + 0.65 * edge), 0.002, 0.998);
-  vec2 prism = normal * 0.0022 * edge;
+    parallaxUv - normal * 0.0085 * edge - vel * 0.003 * (0.35 + 0.65 * edge), 0.002, 0.998);
+  vec2 prism = normal * 0.0038 * edge;
   // 드러나는 쪽 레이어만 굴절·분리한다. 워시가 끝나면 그쪽이 base 다.
   vec4 baseLayer = layer(uBaseTex, mix(parallaxUv, refrUv, washMask), prism * washMask);
   vec4 paintLayer = layer(uPaintTex, mix(refrUv, parallaxUv, washMask), prism * (1.0 - washMask));
@@ -295,8 +295,14 @@ void main() {
   effectivePaint += darkLift;
 
   vec3 color = mix(effectiveBase, effectivePaint, streetMix) * (1.0 - wetShadow);
-  color += vec3(0.88, 0.95, 1.0) * specRim * 0.34;
-  color += 0.06 * edge * vec3(0.25, 0.55, 1.0);
+  // 실버-블루 림에 법선 각도를 따라 도는 미세 프리즘 분산을 섞는다. 다크에서는 더 또렷하게.
+  float prismPhase = atan(normal.y, normal.x) + uTime * 0.45;
+  vec3 blueRim = vec3(0.22, 0.58, 1.0);
+  vec3 dispersion = 0.5 + 0.5 * cos(prismPhase + vec3(0.0, 2.094, 4.188));
+  vec3 rimTint = mix(blueRim, dispersion, 0.28);
+  float rimBoost = 1.0 + uDarkMode * 0.35;
+  color += rimTint * edge * 0.14 * rimBoost;
+  color += vec3(0.90, 0.96, 1.0) * specRim * 0.44 * rimBoost;
   color += vec3(0.10, 0.12, 0.15) * mask * energy * 0.16;
   gl_FragColor = vec4(clamp(color, 0.0, 1.0) * outAlpha, outAlpha);
 }`;

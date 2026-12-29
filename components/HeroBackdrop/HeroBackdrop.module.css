@@ -1,11 +1,15 @@
-/* 제목 뒤의 모노톤 등고선. 아래로 갈수록 투명해져 다음 섹션과 경계가 생기지 않는다. */
+/* 홈 전체에 깔리는 모노톤 등고선. 화면에 고정되어 내용만 그 위로 지나간다. */
 .backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+/* 등고선이 글자 뒤를 지나는 곳에서도 흐린 글자가 4.5:1 을 지키게 한다. */
+:global([data-theme="light"]) .backdrop ~ * {
+  --muted: #60646b;
 }
 
 .canvas {
@@ -31,6 +35,7 @@
 }
 
 /* WebGL 을 못 쓰면 정적 등고선. 마스크로 써서 글자색 변수가 두 테마를 맡는다. */
+.lines::before,
 .backdrop[data-backdrop="fallback"]::before {
   content: "";
   position: absolute;
@@ -45,4 +50,23 @@
 
 :global([data-theme="dark"]) .backdrop[data-backdrop="fallback"]::before {
   opacity: 0.11;
+}
+
+/* 푸터는 두 테마 모두 검은 판이라 뒤의 등고선이 비치지 않는다. 멈춘 선을 따로 깐다. */
+.lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lines::before {
+  background: currentColor;
+  opacity: 0.11;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+}
+
+/* 등고선이 없는 화면(프로젝트 상세)에서는 푸터에도 두지 않는다. */
+:global(body):not(:has([data-backdrop])) .lines {
+  display: none;
 }

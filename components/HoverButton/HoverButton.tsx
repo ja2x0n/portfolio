@@ -13,6 +13,10 @@ type Props = {
   iconFirst?: boolean;
   external?: boolean;
   children: string;
+  size?: "sm";
+  "aria-label"?: string;
+  "data-close"?: boolean;
+  "data-project-switch"?: "prev" | "next";
 };
 
 /**
@@ -26,11 +30,15 @@ export default function HoverButton({
   iconFirst,
   external,
   children,
+  size,
+  ...rest
 }: Props) {
   const shared = {
+    // PageMask 가 링크 자신의 data 속성을 보므로 a 와 Link 양쪽에 펼친다.
+    ...rest,
     className: `${styles.button} ${styles[variant]}${
       iconFirst ? ` ${styles.reverse}` : ""
-    }`,
+    }${size === "sm" ? ` ${styles.sm}` : ""}`,
     onPointerEnter: setPointerOrigin,
     onPointerLeave: setPointerOrigin,
   };

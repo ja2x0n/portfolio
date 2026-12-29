@@ -47,12 +47,17 @@ export function useFluidCharacter(
     let engine: FluidEngine | null = null;
     let onScreen = true;
     let press: { id: number; x: number; y: number } | null = null;
-    const section = container.closest("section");
+    const stage = container.closest<HTMLElement>("[data-phase]");
 
     const sync = () => {
       if (!engine) return;
       engine.dark = root.dataset.theme === "dark";
-      engine.setRunning(onScreen && !document.hidden);
+      engine.setRunning(
+        onScreen &&
+          !document.hidden &&
+          stage?.dataset.phase !== "about" &&
+          root.dataset.intro !== "pending",
+      );
     };
     const start = () => {
       engine = FluidEngine.create(
@@ -65,10 +70,6 @@ export function useFluidCharacter(
             setStatus("webgl");
           },
           onWashChange: onRevealedChange,
-          onPointerParallax: (x, y) => {
-            section?.style.setProperty("--char-px", x.toFixed(4));
-            section?.style.setProperty("--char-py", y.toFixed(4));
-          },
           onFallback: (reason) => {
             console.info("FluidCharacter fallback:", reason);
             setStatus("fallback");
@@ -133,7 +134,8 @@ export function useFluidCharacter(
 
     document.addEventListener("visibilitychange", sync, { signal });
     const theme = new MutationObserver(sync);
-    theme.observe(root, { attributeFilter: ["data-theme"] });
+    theme.observe(root, { attributeFilter: ["data-theme", "data-intro"] });
+    if (stage) theme.observe(stage, { attributeFilter: ["data-phase"] });
 
     const resize = new ResizeObserver(() =>
       engine?.resize(
@@ -172,8 +174,6 @@ export function useFluidCharacter(
       visibility?.disconnect();
       engine?.dispose();
       engineRef.current = null;
-      section?.style.removeProperty("--char-px");
-      section?.style.removeProperty("--char-py");
     };
   }, [
     containerRef,

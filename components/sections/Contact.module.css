@@ -22,24 +22,6 @@
   list-style: none;
 }
 
-/*
- * 화면에 들어오면 차례로 떠오른다. animation 은 페이지가 뜨자마자 재생되어
- * 스크롤해서 도착했을 때는 이미 끝나 있으므로 transition 으로 둔다.
- */
-.channels li {
-  opacity: 0;
-  translate: 0 10px;
-  transition:
-    opacity 0.45s ease,
-    translate 0.55s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 70ms);
-}
-
-[data-shown="true"] .channels li {
-  opacity: 1;
-  translate: none;
-}
-
 :global(:lang(ja)) .headline {
   font-size: min(var(--text-3xl), 7.5vw);
 }

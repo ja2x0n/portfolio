@@ -1,27 +1,41 @@
-# Portfolio
+<div align="center">
 
-프론트엔드 개발자 허재원의 개인 포트폴리오 사이트입니다.
+<br>
 
-**https://ja2x0n.github.io/portfolio/**
+<img src="app/icon.png" alt="Heo Jae Won Portfolio" width="128">
 
-## 기능
+<br>
+<br>
 
-- 한국어·영어·일본어 (`/ko`, `/en`, `/ja`)
-- 라이트·다크 모드
-- Home → About → Values → Tech Stack → Projects → Experience → Contact 한 페이지 구성
-- 프로젝트 상세 페이지 (`/[locale]/projects/[slug]`)
+<h1>Portfolio</h1>
 
-## 스택
+**실생활의 불편함을 직접 찾고, 설계부터 배포까지 서비스로 풀어냅니다**
 
-| 구분   | 사용                                          |
-| ------ | --------------------------------------------- |
-| 코어   | Next.js 16 (App Router), React 19, TypeScript |
-| 스타일 | CSS Modules, CSS 변수 (`styles/tokens.css`)   |
-| 다국어 | next-intl                                     |
-| 테마   | next-themes                                   |
-| 모션   | motion                                        |
-| 테스트 | Playwright (E2E)                              |
-| 배포   | GitHub Pages (정적 export, GitHub Actions)    |
+Software Engineer 허재원의 개인 포트폴리오 사이트입니다.<br>
+Next.js 16 정적 사이트로 제작했으며, 한국어·영어·일본어와 라이트·다크 모드를 지원합니다.
+
+[**포트폴리오 바로가기**](https://ja2x0n.github.io/portfolio/) · [한국어](https://ja2x0n.github.io/portfolio/ko/) · [English](https://ja2x0n.github.io/portfolio/en/) · [日本語](https://ja2x0n.github.io/portfolio/ja/)
+
+<img src="docs/images/hero.jpg" alt="Portfolio 히어로 화면" width="800">
+
+</div>
+
+## 소개
+
+- `Home → About → Values → Tech Stack → Projects → Experience → Contact` 흐름으로 구성했습니다.
+- 한국어·영어·일본어(`/ko`, `/en`, `/ja`)와 라이트·다크 모드를 지원합니다.
+- 히어로의 WebGL 유체 캐릭터와 풀 시트 기반 프로젝트 상세 전환 인터랙션을 제공합니다.
+- FocusOn, CapTeam, 한잔해 3개 대표 프로젝트의 문제 정의·해결 방향·트러블슈팅·AI 검증 과정을 정리했습니다.
+
+## 기술 스택
+
+| 구분        | 기술                                             |
+| ----------- | ------------------------------------------------ |
+| 코어        | Next.js 16 (App Router), React 19, TypeScript    |
+| 스타일      | CSS Modules, CSS Variables (`styles/tokens.css`) |
+| 다국어·테마 | next-intl, next-themes                           |
+| 모션·그래픽 | motion, Lenis, WebGL Shader                      |
+| 테스트·배포 | Playwright (E2E), GitHub Pages, GitHub Actions   |
 
 ## 실행
 
@@ -30,41 +44,26 @@ npm install
 npm run dev
 ```
 
-개발 서버 주소는 `http://localhost:3000/portfolio/ko/` 다.
+개발 서버 주소는 `http://localhost:3000/portfolio/ko/`입니다.
 
-| 명령                | 설명           |
-| ------------------- | -------------- |
-| `npm run dev`       | 개발 서버      |
-| `npm run build`     | 운영 빌드      |
-| `npm run lint`      | ESLint         |
-| `npm run typecheck` | 타입 검사      |
-| `npm run format`    | Prettier 정리  |
-| `npm start`         | `out/` 서빙    |
-| `npm run test:e2e`  | Playwright E2E |
+| 명령                | 설명                           |
+| ------------------- | ------------------------------ |
+| `npm run dev`       | 개발 서버 실행                 |
+| `npm run build`     | 정적 export 운영 빌드 (`out/`) |
+| `npm run lint`      | ESLint 검사                    |
+| `npm run typecheck` | TypeScript 타입 검사           |
+| `npm run test:e2e`  | 운영 빌드 기준 Playwright E2E  |
 
-E2E 는 dev 서버가 아니라 운영 빌드를 띄워서 돈다. 처음 실행하면 브라우저를 내려받는다.
+## 구조
 
-```bash
-npx playwright install chromium
-```
-
-`main` 에 push 하면 `.github/workflows/deploy.yml` 이 GitHub Pages 에 배포한다. 사이트는 `/portfolio` 아래에 있어서 `public/` 파일 경로에는 `content/site.ts` 의 `basePath` 를 붙인다.
-
-## 폴더
-
-```
-app/[locale]/   페이지와 레이아웃
-components/     Header, 섹션 공통 래퍼, 섹션
-content/        번역하지 않는 데이터 (기술명, 경력 순서, 링크)
-messages/       언어별 문구
-i18n/           언어 라우팅
+```text
+app/[locale]/   페이지와 레이아웃 (홈, 프로젝트 상세)
+components/     공용 UI, 모션, 히어로·섹션 컴포넌트
+content/        프로젝트·경력·기술·링크 데이터
+messages/       한국어·영어·일본어 문구
+i18n/           next-intl 라우팅 설정
 styles/         디자인 토큰, 전역 스타일
-fonts/          직접 호스팅하는 폰트와 라이선스
-e2e/            Playwright 테스트
+fonts/          로컬 웹폰트와 라이선스
+e2e/            Playwright 테스트 및 정적 서버
 public/         이미지, 로고
 ```
-
-## 작업 방식
-
-Issue → 브랜치(`타입-번호-작업명`) → 커밋 전 컨펌 → PR → Squash merge.
-자세한 규칙은 [docs/rules/agent-workflow.md](docs/rules/agent-workflow.md)에 있습니다.
