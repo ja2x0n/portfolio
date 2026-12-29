@@ -11,6 +11,12 @@
 .seq [data-step="4"] {
   --step: 4;
 }
+.seq [data-step="5"] {
+  --step: 5;
+}
+.seq [data-step="6"] {
+  --step: 6;
+}
 
 .seq[data-seq="wait"] [data-step],
 .seq[data-seq="wait"][data-step] {

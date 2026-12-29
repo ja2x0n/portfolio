@@ -15,9 +15,40 @@ import { basePath } from "@/content/site";
 import { routing } from "@/i18n/routing";
 import styles from "./page.module.css";
 
-type Text = { title: string; desc: string };
 type LinkItem = { label: string; href: string };
 type Stat = { value: string; label: string };
+type RoleItem = { title: string; desc: string; tag?: string };
+type StepPair = { label: string; text: string };
+type ProblemPair = {
+  problem: string;
+  problemDesc: string;
+  solution: string;
+  solutionDesc: string;
+};
+type ServiceLine = { label: string; desc: string };
+type ArchFlowStep = {
+  title: string;
+  desc: string;
+  owner?: string;
+  mine?: boolean;
+};
+type ArchFlowGroup = {
+  label: string;
+  steps: { title: string; desc: string }[];
+};
+type ArchReason = {
+  decision: string;
+  reason: string;
+  alternative?: string;
+};
+type TimelineItem = { date: string; title: string; desc: string };
+type CaseItem = {
+  title: string;
+  results?: Stat[];
+  steps: StepPair[];
+  note?: string;
+  links?: LinkItem[];
+};
 
 // architecture.webp 의 실제 픽셀 크기
 const ARCH_SIZE: Record<string, { width: number; height: number }> = {
@@ -28,36 +59,47 @@ const ARCH_SIZE: Record<string, { width: number; height: number }> = {
 
 /** messages 의 ProjectDetail.{slug}. 프로젝트마다 없는 묶음은 화면에서 빠진다. */
 type Detail = {
+  period?: string;
   highlights: Stat[];
-  background: string[];
-  approach: string;
-  intro: string;
-  role: Text[];
+  problemLead: string;
+  problemContext: string;
+  problemMetrics?: Stat[];
+  problemPairs: ProblemPair[];
+  serviceLead: string;
+  serviceItems: ServiceLine[];
+  role: RoleItem[];
   roleNote: string;
-  screens: Text[];
+  screens: { title: string; desc: string }[];
   screensNote?: string;
-  arch: { note: string; alt: string };
+  screensExtra?: { title: string; items: Stat[]; note?: string };
+  arch: {
+    note: string;
+    alt: string;
+    flowTitle: string;
+    flow?: ArchFlowStep[];
+    flowGroups?: ArchFlowGroup[];
+    reasonsTitle: string;
+    reasons: ArchReason[];
+  };
   troublesTitle?: string;
-  troubles: {
-    title: string;
-    results?: Stat[];
-    problem: string;
-    cause?: string;
-    fix: string;
-    note?: string;
-    links?: LinkItem[];
-  }[];
+  troubles?: CaseItem[];
+  improveTitle?: string;
   improve?: {
     lead: string;
-    items: {
-      title: string;
-      result: string;
-      desc: string;
-      links?: LinkItem[];
-    }[];
-    limit: string;
+    timeline?: TimelineItem[];
+    items: CaseItem[];
+    feedbackTitle?: string;
+    feedback?: { label: string; desc: string }[];
+    limit?: string;
   };
-  ai?: { how: Text[]; casesTitle: string; cases: Text[] };
+  ai: {
+    title: string;
+    lead?: string;
+    steps: string[];
+    how: { title: string; desc: string }[];
+    casesTitle: string;
+    cases: CaseItem[];
+  };
 };
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -113,41 +155,27 @@ function Value({ text, step }: { text: string; step?: 3 }) {
 /** 양쪽이 모두 수치인 "전 → 후". "3분 뒤 한꺼번에 → …" 처럼 숫자로 시작하는 문장은 빠진다. */
 const NUMERIC = /^\d\S*\s*→\s*\d\S*$/;
 
-/** "앱 이미지 30.92 → 1.13MB, 확장 10.27 → 0.43MB" 를 이름과 수치로 나눈다. 모양이 다르면 글 그대로 둔다. */
-function parseResult(text: string): Partial<Stat>[] {
-  return text.split(/(?<=→[^,、]*)[,、]\s*/).map((part) => {
-    const match = part.match(/^(\D.*?)\s*(\d[\d.]*\s*→\s*\d\S*)$/);
-    return match ? { label: match[1], value: match[2] } : { value: part };
-  });
-}
+/** 배열 순서대로 등장. Sequence.module.css 의 마지막 단계가 6 이다. */
+const stepOf = (i: number) => Math.min(i + 1, 6);
 
-function Case({
-  index,
-  title,
-  links,
-  results,
-  children,
-}: {
-  index: number;
-  title: string;
-  links?: LinkItem[];
-  results?: Partial<Stat>[];
-  children: React.ReactNode;
-}) {
+const num = (i: number) => String(i + 1).padStart(2, "0");
+
+function Case({ index, item }: { index: number; item: CaseItem }) {
+  const { title, links, results, steps, note } = item;
+  // 수치 상자가 없으면 빈 박자가 생기지 않게 당긴다.
+  const last = results ? 3 : 2;
   return (
     <Sequence as="article" className={styles.case} gap={420} start={40}>
       <header className={styles.caseHead} data-step={1}>
-        <span className={styles.caseNum}>
-          {String(index + 1).padStart(2, "0")}
-        </span>
+        <span className={styles.caseNum}>{num(index)}</span>
         <h3>{title}</h3>
         <Refs items={links} />
       </header>
       <div className={styles.grid}>
         {results ? (
           <dl className={`${styles.results} ${styles.side}`} data-step={2}>
-            {results.map(({ label, value = "" }) => (
-              <div key={value}>
+            {results.map(({ label, value }) => (
+              <div key={`${label ?? ""}-${value}`}>
                 {label ? <dt>{label}</dt> : null}
                 <dd data-text={NUMERIC.test(value) ? undefined : ""}>
                   <Value text={value} step={3} />
@@ -156,19 +184,38 @@ function Case({
             ))}
           </dl>
         ) : null}
-        <div className={results ? styles.content : undefined}>{children}</div>
+        <div className={results ? styles.content : undefined}>
+          <dl className={styles.steps}>
+            {steps.map((step, i) => (
+              <div key={step.label} data-step={i ? last : 1}>
+                <dt>{step.label}</dt>
+                <dd>{step.text}</dd>
+              </div>
+            ))}
+          </dl>
+          {note ? (
+            <p className={styles.note} data-step={last}>
+              {note}
+            </p>
+          ) : null}
+        </div>
       </div>
     </Sequence>
   );
 }
 
-function Rows({ items }: { items: Text[] }) {
+function Rows({ items }: { items: RoleItem[] }) {
   return (
     <ol className={styles.rows}>
       {items.map((item) => (
         <Sequence as="li" key={item.title} data-step={1} start={26}>
-          <strong>{item.title}</strong>
-          <span>{item.desc}</span>
+          <div className={styles.rowHead}>
+            <strong>{item.title}</strong>
+            {item.tag ? (
+              <span className={styles.roleTag}>{item.tag}</span>
+            ) : null}
+          </div>
+          <span className={styles.rowDesc}>{item.desc}</span>
         </Sequence>
       ))}
     </ol>
@@ -185,7 +232,6 @@ export default async function ProjectDetailPage({ params }: Props) {
   const t = await getTranslations("Projects");
   const d = await getTranslations("ProjectDetail");
   const x = d.raw(slug) as Detail;
-  const aiSteps = d.raw("aiSteps") as string[];
   const label = (name: string) => d(`labels.${name}`);
   const footer = await getTranslations("Footer");
 
@@ -196,10 +242,8 @@ export default async function ProjectDetailPage({ params }: Props) {
   const arch = `${basePath}/images/projects/${slug}/architecture.webp`;
   const lastShot = project.screens[project.screens.length - 1];
 
-  // 긴 첫 문장은 굵은 큰 글자로 읽기 힘들다.
-  const [first, ...rest] = x.background;
-  const lead = first.length <= 70;
-  const steps = ["problem", "cause", "fix"] as const;
+  const { flow, flowGroups, reasons } = x.arch;
+  const hasAlternative = reasons.some((item) => item.alternative);
 
   return (
     <main className={styles.main}>
@@ -247,7 +291,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               <dl className={styles.meta} aria-label={label("info")}>
                 <div>
                   <dt>{t("period")}</dt>
-                  <dd>{project.period}</dd>
+                  <dd>{x.period ?? project.period}</dd>
                 </div>
                 <div>
                   <dt>{label("team")}</dt>
@@ -314,39 +358,85 @@ export default async function ProjectDetailPage({ params }: Props) {
 
               <Sequence
                 as="section"
-                gap={520}
-                start={35}
-                className={`${styles.section} ${styles.grid}`}
+                gap={420}
+                start={28}
+                className={styles.section}
               >
-                <div className={styles.side} data-step={1}>
-                  <h2 className={styles.heading}>{d("sections.background")}</h2>
+                <div className={styles.grid}>
+                  <div className={styles.side} data-step={1}>
+                    <h2 className={styles.heading}>
+                      {d("sections.background")}
+                    </h2>
+                  </div>
+                  <div className={styles.content}>
+                    <div className={styles.stack} data-step={1}>
+                      <p className={styles.lead}>{x.problemLead}</p>
+                      <p>{x.problemContext}</p>
+                      {x.problemMetrics ? (
+                        <dl className={styles.metrics}>
+                          {x.problemMetrics.map((stat) => (
+                            <div key={stat.label}>
+                              <dt>{stat.label}</dt>
+                              <dd>
+                                <Value text={stat.value} />
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : null}
+                    </div>
+                  </div>
                 </div>
-                <div className={styles.content}>
-                  <div className={styles.callout} data-step={1}>
-                    {lead ? <p className={styles.lead}>{first}</p> : null}
-                    {(lead ? rest : x.background).map((line) => (
-                      <p key={line}>{line}</p>
+                <div className={styles.pairs} data-step={2}>
+                  <div className={styles.pairHead} aria-hidden="true">
+                    <span>{label("problemHeading")}</span>
+                    <span>{label("solutionHeading")}</span>
+                  </div>
+                  <ol>
+                    {x.problemPairs.map((pair, i) => (
+                      <li key={pair.problem}>
+                        <span className={styles.pairNum}>{num(i)}</span>
+                        <div className={styles.cell}>
+                          <span className={styles.cellLabel}>
+                            {label("problemHeading")}
+                          </span>
+                          <strong>{pair.problem}</strong>
+                          <span>{pair.problemDesc}</span>
+                        </div>
+                        <span className={styles.pairArrow} aria-hidden="true">
+                          →
+                        </span>
+                        <div className={styles.cell}>
+                          <span className={styles.cellLabel}>
+                            {label("solutionHeading")}
+                          </span>
+                          <strong>{pair.solution}</strong>
+                          <span>{pair.solutionDesc}</span>
+                        </div>
+                      </li>
                     ))}
-                  </div>
-                  <div className={styles.service} data-step={2}>
-                    <h3>{label("approach")}</h3>
-                    <p>{x.approach}</p>
-                  </div>
-                  <div className={styles.service} data-step={3}>
-                    <h3>{label("service")}</h3>
-                    <p>{x.intro}</p>
-                  </div>
+                  </ol>
+                </div>
+                <div className={styles.service} data-step={3}>
+                  <h3>{label("service")}</h3>
+                  <p>{x.serviceLead}</p>
+                  <dl className={styles.serviceList}>
+                    {x.serviceItems.map((item) => (
+                      <div key={item.label}>
+                        <dt>{item.label}</dt>
+                        <dd>{item.desc}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               </Sequence>
 
-              <section className={`${styles.section} ${styles.grid}`}>
-                <Sequence data-step={1} className={styles.side}>
+              <section className={styles.section}>
+                <Sequence data-step={1} className={styles.roleHead}>
                   <h2 className={styles.heading}>{d("sections.role")}</h2>
                   <p className={styles.note}>{x.roleNote}</p>
                 </Sequence>
-                <div className={styles.content}>
-                  <Rows items={x.role} />
-                </div>
+                <Rows items={x.role} />
               </section>
 
               <section className={styles.section}>
@@ -382,135 +472,246 @@ export default async function ProjectDetailPage({ params }: Props) {
                 {x.screensNote ? (
                   <p className={styles.note}>{x.screensNote}</p>
                 ) : null}
+                {x.screensExtra ? (
+                  <Sequence data-step={1} className={styles.extra}>
+                    <h3>{x.screensExtra.title}</h3>
+                    <dl className={styles.extraStats}>
+                      {x.screensExtra.items.map((stat) => (
+                        <div key={stat.label}>
+                          <dt>{stat.label}</dt>
+                          <dd>{stat.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {x.screensExtra.note ? (
+                      <p className={styles.note}>{x.screensExtra.note}</p>
+                    ) : null}
+                  </Sequence>
+                ) : null}
               </section>
-
-              <Sequence
-                as="section"
-                gap={420}
-                start={35}
-                className={styles.section}
-              >
-                <div className={styles.grid} data-step={1}>
-                  <div className={styles.side}>
-                    <h2 className={styles.heading}>
-                      {d("sections.architecture")}
-                    </h2>
-                  </div>
-                  <div className={styles.content}>
-                    <p>{x.arch.note}</p>
-                  </div>
-                </div>
-                <a
-                  className={styles.arch}
-                  data-no-scrub
-                  data-step={2}
-                  href={arch}
-                  {...external}
-                >
-                  <span className={styles.archBox}>
-                    <Image
-                      src={arch}
-                      alt={x.arch.alt}
-                      {...ARCH_SIZE[slug]}
-                      unoptimized
-                    />
-                  </span>
-                  <span className={styles.archZoom}>{label("zoom")} ↗</span>
-                </a>
-              </Sequence>
 
               <section className={styles.section}>
-                <Sequence as="h2" data-step={1} className={styles.heading}>
-                  {x.troublesTitle ?? d("sections.troubles")}
+                <Sequence gap={360} start={30}>
+                  <div className={styles.grid} data-step={1}>
+                    <div className={styles.side}>
+                      <h2 className={styles.heading}>
+                        {d("sections.architecture")}
+                      </h2>
+                    </div>
+                    <div className={styles.content}>
+                      <p>{x.arch.note}</p>
+                    </div>
+                  </div>
+                  <a
+                    className={styles.arch}
+                    data-no-scrub
+                    data-step={2}
+                    href={arch}
+                    {...external}
+                  >
+                    <span className={styles.archBox}>
+                      <Image
+                        src={arch}
+                        alt={x.arch.alt}
+                        {...ARCH_SIZE[slug]}
+                        unoptimized
+                      />
+                    </span>
+                    <span className={styles.archZoom}>{label("zoom")} ↗</span>
+                  </a>
                 </Sequence>
-                {x.troubles.map((item, i) => {
-                  // 수치 상자가 없으면 빈 박자가 생기지 않게 당긴다.
-                  const last = item.results ? 3 : 2;
-                  return (
-                    <Case
-                      key={item.title}
-                      index={i}
-                      title={item.title}
-                      links={item.links}
-                      results={item.results}
+
+                <Sequence gap={260} start={26} className={styles.archBlock}>
+                  <h3 className={styles.subheading} data-step={1}>
+                    {x.arch.flowTitle}
+                  </h3>
+                  {flow ? (
+                    <ol
+                      className={`${styles.archFlow} ${
+                        flow.length > 4 ? styles.cols3 : styles.cols4
+                      }`}
                     >
-                      <dl className={styles.steps}>
-                        {steps.map((name) =>
-                          item[name] ? (
-                            <div
-                              key={name}
-                              data-step={name === "fix" ? last : 1}
-                            >
-                              <dt>{label(name)}</dt>
-                              <dd>{item[name]}</dd>
-                            </div>
-                          ) : null,
-                        )}
-                      </dl>
-                      {item.note ? (
-                        <p className={styles.note} data-step={last}>
-                          {item.note}
-                        </p>
+                      {flow.map((step, i) => (
+                        <li key={step.title} data-step={stepOf(i)}>
+                          <p className={styles.archNum}>
+                            {num(i)}
+                            {step.owner ? (
+                              <span
+                                className={
+                                  step.mine
+                                    ? styles.ownerMine
+                                    : styles.ownerTeam
+                                }
+                              >
+                                {step.owner}
+                              </span>
+                            ) : null}
+                          </p>
+                          <strong>{step.title}</strong>
+                          <span>{step.desc}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                  {flowGroups?.map((group, g) => (
+                    <div
+                      key={group.label}
+                      className={styles.archGroup}
+                      data-step={stepOf(g + 1)}
+                    >
+                      <h4>{group.label}</h4>
+                      <ol className={`${styles.archFlow} ${styles.cols5}`}>
+                        {group.steps.map((step, i) => (
+                          <li key={step.title}>
+                            <p className={styles.archNum}>{num(i)}</p>
+                            <strong>{step.title}</strong>
+                            <span>{step.desc}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ))}
+                </Sequence>
+
+                <Sequence gap={220} start={26} className={styles.archBlock}>
+                  <h3 className={styles.subheading} data-step={1}>
+                    {x.arch.reasonsTitle}
+                  </h3>
+                  <div
+                    className={`${styles.reasons} ${
+                      hasAlternative ? styles.reasons3 : ""
+                    }`}
+                    data-step={2}
+                  >
+                    <div className={styles.reasonHead} aria-hidden="true">
+                      <span>{label("decision")}</span>
+                      <span>{label("reason")}</span>
+                      {hasAlternative ? (
+                        <span>{label("alternative")}</span>
                       ) : null}
-                    </Case>
-                  );
-                })}
+                    </div>
+                    <ul>
+                      {reasons.map((item) => (
+                        <li key={item.decision}>
+                          <div className={styles.cell}>
+                            <span className={styles.srOnly}>
+                              {label("decision")}
+                            </span>
+                            <strong>{item.decision}</strong>
+                          </div>
+                          <div className={styles.cell}>
+                            <span className={styles.srOnly}>
+                              {label("reason")}
+                            </span>
+                            <span>{item.reason}</span>
+                          </div>
+                          {item.alternative ? (
+                            <div className={styles.cell}>
+                              <span className={styles.cellLabel}>
+                                {label("alternative")}
+                              </span>
+                              <span>{item.alternative}</span>
+                            </div>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </Sequence>
               </section>
+
+              {x.troubles?.length ? (
+                <section className={styles.section}>
+                  <Sequence as="h2" data-step={1} className={styles.heading}>
+                    {x.troublesTitle ?? d("sections.troubles")}
+                  </Sequence>
+                  {x.troubles.map((item, i) => (
+                    <Case key={item.title} index={i} item={item} />
+                  ))}
+                </section>
+              ) : null}
 
               {x.improve ? (
                 <section className={styles.section}>
                   <Sequence as="h2" data-step={1} className={styles.heading}>
-                    {d("sections.improve")}
+                    {x.improveTitle ?? d("sections.improve")}
                   </Sequence>
                   <Sequence as="p" data-step={1} className={styles.intro}>
                     {x.improve.lead}
                   </Sequence>
-                  {x.improve.items.map((item, i) => (
-                    <Case
-                      key={item.title}
-                      index={i}
-                      title={item.title}
-                      links={item.links}
-                      results={parseResult(item.result)}
+                  {x.improve.timeline ? (
+                    <Sequence
+                      as="ol"
+                      gap={180}
+                      start={26}
+                      className={styles.timeline}
                     >
-                      <p data-step={3}>{item.desc}</p>
-                    </Case>
-                  ))}
-                  <p className={styles.note}>
-                    {label("limit")}: {x.improve.limit}
-                  </p>
+                      {x.improve.timeline.map((item, i) => (
+                        <li key={item.date} data-step={stepOf(i)}>
+                          <p className={styles.date}>{item.date}</p>
+                          <div className={styles.cell}>
+                            <strong>{item.title}</strong>
+                            <span className={styles.rowDesc}>{item.desc}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </Sequence>
+                  ) : null}
+                  <div>
+                    {x.improve.items.map((item, i) => (
+                      <Case key={item.title} index={i} item={item} />
+                    ))}
+                  </div>
+                  {x.improve.feedback ? (
+                    <Sequence data-step={1} className={styles.extra}>
+                      <h3>{x.improve.feedbackTitle}</h3>
+                      <dl className={styles.feedback}>
+                        {x.improve.feedback.map((item) => (
+                          <div key={item.label}>
+                            <dt>{item.label}</dt>
+                            <dd>{item.desc}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </Sequence>
+                  ) : null}
+                  {x.improve.limit ? (
+                    <p className={styles.note}>
+                      {label("limit")}: {x.improve.limit}
+                    </p>
+                  ) : null}
                 </section>
               ) : null}
 
-              {x.ai ? (
-                <section className={styles.section}>
-                  <Sequence as="h2" data-step={1} className={styles.heading}>
-                    {d("sections.ai")}
+              <section className={styles.section}>
+                <Sequence as="h2" data-step={1} className={styles.heading}>
+                  {x.ai.title}
+                </Sequence>
+                {x.ai.lead ? (
+                  <Sequence as="p" data-step={1} className={styles.intro}>
+                    {x.ai.lead}
                   </Sequence>
-                  <Sequence
-                    as="ol"
-                    gap={320}
-                    start={28}
-                    className={styles.flow}
-                  >
-                    {x.ai.how.map((step, i) => (
-                      <li key={step.title} data-step={i + 1}>
-                        <strong>{aiSteps[i]}</strong>
-                        <em>{step.title}</em>
-                        <span>{step.desc}</span>
-                      </li>
+                ) : null}
+                <Sequence as="ol" gap={320} start={28} className={styles.flow}>
+                  {x.ai.how.map((step, i) => (
+                    <li key={step.title} data-step={stepOf(i)}>
+                      <strong>{x.ai.steps[i]}</strong>
+                      <em>{step.title}</em>
+                      <span>{step.desc}</span>
+                    </li>
+                  ))}
+                </Sequence>
+                <div className={styles.flaws}>
+                  <Sequence data-step={1}>
+                    <h3 className={styles.subheading}>{x.ai.casesTitle}</h3>
+                  </Sequence>
+                  <div>
+                    {x.ai.cases.map((item, i) => (
+                      <Case key={item.title} index={i} item={item} />
                     ))}
-                  </Sequence>
-                  <div className={`${styles.grid} ${styles.flaws}`}>
-                    <Sequence data-step={1} className={styles.side}>
-                      <h3>{x.ai.casesTitle}</h3>
-                    </Sequence>
-                    <div className={styles.content}>
-                      <Rows items={x.ai.cases} />
-                    </div>
                   </div>
-                </section>
-              ) : null}
+                </div>
+              </section>
 
               <nav className={styles.bottom} aria-label={d("nav")}>
                 <HoverButton
