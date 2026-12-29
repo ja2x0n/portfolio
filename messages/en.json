@@ -51,16 +51,16 @@
         "slug": "focuson",
         "kind": "number",
         "title": "HTTP connection pooling",
-        "method": "Idle connections kept 12s and reused for reads",
+        "method": "Idle connections kept for 12s, reducing the reconnect repeated on each read",
         "from": "697.7",
         "to": "361.3ms",
-        "meta": "FocusOn · Home data display p50"
+        "meta": "FocusOn · Home data display, median"
       },
       {
         "slug": "hanzanhae",
         "kind": "number",
         "title": "MediaPipe in a Web Worker",
-        "method": "Cup, face and pose analysis off the UI thread",
+        "method": "Moved cup, face and pose inference off the UI thread to fix stutter",
         "from": "31.2",
         "to": "0.4%",
         "meta": "한잔해 · Dropped frames (120Hz, fake input)"
@@ -78,7 +78,7 @@
         "slug": "capteam",
         "kind": "text",
         "title": "Incremental team results",
-        "method": "Shows progress and adds each finished team",
+        "method": "Polls progress every second and adds each finished team",
         "from": "After all finish",
         "to": "As each finishes",
         "meta": "CapTeam · When results appear"
@@ -112,7 +112,9 @@
         "role": "Planning\u00a0· Architecture\u00a0· UI\u00a0· Electron\u00a0· Release",
         "award": "Solo project\u00a0· v1.0.1 released"
       }
-    }
+    },
+    "prevSlide": "Previous screen",
+    "nextSlide": "Next screen"
   },
   "ProjectDetail": {
     "back": "Back to projects",
@@ -120,14 +122,15 @@
     "labels": {
       "team": "Team",
       "info": "Project information",
-      "cause": "Cause",
-      "problem": "Problem",
-      "approach": "The approach",
-      "fix": "Fix",
       "limit": "Remaining limits",
       "highlights": "Highlights",
       "zoom": "View full size",
-      "service": "The service"
+      "service": "The service",
+      "problemHeading": "Problems",
+      "solutionHeading": "How we solved it",
+      "decision": "Decision",
+      "reason": "Reason",
+      "alternative": "Not chosen"
     },
     "sections": {
       "background": "The problem",
@@ -139,35 +142,529 @@
       "ai": "Using and verifying AI"
     },
     "focuson": {
-      "background": [
-        "People noticed they had lost focus only long after it happened.",
-        "In a survey of 144 responses, 88.9% lost focus at least sometimes, and 63.9% noticed it several minutes later or more."
+      "highlights": [
+        {
+          "value": "697.7 → 361.3ms",
+          "label": "Home data display time (p50, production)"
+        },
+        {
+          "value": "66 · 4.6/5",
+          "label": "On-site reviews, SoftWave 2026"
+        },
+        {
+          "value": "30.92 → 1.13MB",
+          "label": "App image size (-96.3%)"
+        },
+        {
+          "value": "v0.1.0 → v0.1.3",
+          "label": "Automated code signing and Apple notarization"
+        }
       ],
-      "approach": "Instead of blocking the screen, we chose to alert people when they drift so they come back on their own. Apps, tabs and gaze are judged together, and camera video is analyzed only on the device.",
-      "intro": "Set your tasks and start a session. FocusOn looks at your screen, tabs and gaze to judge whether you left your study. A macOS app and a Chrome extension work together.",
+      "problemLead": "People noticed they had lost focus only long after it happened.",
+      "problemContext": "144 responses to a focus habit survey, Sep 2026 (mainly acquaintances and people at school)",
+      "problemMetrics": [
+        {
+          "value": "88.9%",
+          "label": "lost focus at least sometimes"
+        },
+        {
+          "value": "63.9%",
+          "label": "noticed minutes later or more"
+        }
+      ],
+      "problemPairs": [
+        {
+          "problem": "Noticing distraction too late",
+          "problemDesc": "Time had already passed by the time you came to",
+          "solution": "A Poki alert on screen",
+          "solutionDesc": "No blocking; alerts the moment you drift"
+        },
+        {
+          "problem": "Wrong alerts break study",
+          "problemDesc": "Repeated false warnings make people turn the service off",
+          "solution": "No alert when unsure",
+          "solutionDesc": "Alerts only when certain, with a strength you choose"
+        },
+        {
+          "problem": "Switching tasks counts as distraction",
+          "problemDesc": "With a single goal, related work is logged as leaving",
+          "solution": "Up to 3 tasks",
+          "solutionDesc": "Links the current activity to the closest task"
+        }
+      ],
+      "serviceLead": "A macOS app and Chrome extension that watch screen, tabs and gaze together and alert you when you leave your goal.",
+      "serviceItems": [
+        {
+          "label": "Before",
+          "desc": "AI asks up to two questions to narrow the task; you set the duration, alert strength and excluded apps."
+        },
+        {
+          "label": "During",
+          "desc": "The desktop app watches screen and gaze, the extension checks tabs, and Poki appears on screen when you drift."
+        },
+        {
+          "label": "After",
+          "desc": "A report splitting focused, away and undecided time, plus study notes of key concepts."
+        },
+        {
+          "label": "Privacy",
+          "desc": "Camera video is analyzed only on the device, and the original screen text is not kept."
+        }
+      ],
       "role": [
         {
-          "title": "Every screen: login, tasks, focus, reports, study notes, settings",
-          "desc": "Screens draw the state from Main and request device features only through IPC."
+          "title": "Every screen: login, focus, reports, notes, settings",
+          "desc": "The Renderer shows state sent by Main and requests device features only through IPC. contextBridge exposes only allowed APIs, so screens have no Node access.",
+          "tag": "IPC · contextIsolation"
+        },
+        {
+          "title": "A focus timer that survives closing the window",
+          "desc": "Measures elapsed time with a monotonic clock instead of system time, so clock changes have no effect. Main owns the time, so it survives closing or reloading the window.",
+          "tag": "performance.now()"
         },
         {
           "title": "Distraction detection from screen and gaze",
-          "desc": "Alerts after 90 seconds of looking away. Camera video is analyzed only on the device."
+          "desc": "Looking away for 60 seconds is a candidate and is confirmed with an alert at 90. Flickers under 6 seconds keep the away time, and camera video is analyzed only on the device.",
+          "tag": "macOS Vision · OCR"
         },
         {
-          "title": "Analyzes only the tabs you stay on",
-          "desc": "Sends tabs viewed for over 2 seconds and skips pages with verification code or card fields."
+          "title": "A Poki alert window that floats over full screen without blocking",
+          "desc": "setIgnoreMouseEvents passes clicks outside Poki to the app behind. If a verdict arrives late for a screen already gone, no alert shows.",
+          "tag": "Transparent BrowserWindow"
         },
         {
-          "title": "Chose alerts over blocking after analyzing 144 survey responses",
-          "desc": "The service helps people come back on their own instead of locking the screen."
+          "title": "Login that never hands tokens to the screen",
+          "desc": "Tokens stay in Main and Keychain, and simultaneous refreshes are merged into one. Comparing login generations discards responses arriving after logout.",
+          "tag": "Keychain · single-flight"
         },
         {
-          "title": "Four releases with automated signing, Apple notarization and upload",
-          "desc": "A release stops if signing or notarization settings are missing."
+          "title": "Chrome extension that analyzes only tabs you stay on, linked by a 6-digit one-time code",
+          "desc": "Only tabs viewed for over 2 seconds are sent, and verification code or card pages are skipped. The code issues an extension-only token, separate from the app's login.",
+          "tag": "Manifest V3 · Service Worker"
+        },
+        {
+          "title": "Landing page with download and 6-step install guide",
+          "desc": "Deployed a page guiding from download to install, with the 6-step extension setup and the privacy policy.",
+          "tag": "Next.js · Vercel"
+        },
+        {
+          "title": "Chose alerts over blocking from 144 survey responses, and unified the API contract and input limits (40 Korean, 100 English characters)",
+          "desc": "Chose to help people return on their own without blocking searches they need for study. Aligned the field names FE, BE and AI use, and resolved input limits that differed (app 100, DB 40).",
+          "tag": "Survey design · API contract"
+        },
+        {
+          "title": "Released v0.1.0 → v0.1.3 with automated signing, Apple notarization and upload, and organized 66 pieces of on-site demo feedback",
+          "desc": "Pushing a tag runs the whole pipeline and stops if signing or notarization settings are missing. Usage stats collect only set items from users who consented.",
+          "tag": "GitHub Actions · PostHog"
         }
       ],
       "roleNote": "I implemented this together with AI. Teammates built the server and the distraction model.",
+      "screensNote": "Users and records on screen are fictional.",
+      "arch": {
+        "note": "I owned the desktop app and Chrome extension; teammates owned the Core and analysis servers.",
+        "alt": "FocusOn architecture diagram, labelled in Korean. The Electron desktop app (session control, camera analysis, over HTTPS) and the Chrome extension (tab movement) talk to the Core server (Spring Boot) on AWS EC2. The Core server, in Docker Compose with PostgreSQL, also connects to a Redis cache, the analysis server (FastAPI) and Google OAuth. The analysis server calls the OpenAI API.",
+        "flowTitle": "How one screen becomes an alert",
+        "flow": [
+          {
+            "title": "Send screen info",
+            "desc": "The app and extension send what you are viewing.",
+            "owner": "Mine",
+            "mine": true
+          },
+          {
+            "title": "Core server record",
+            "desc": "Checks the login and saves it to the active session.",
+            "owner": "Teammate",
+            "mine": false
+          },
+          {
+            "title": "Compare with goal",
+            "desc": "The analysis server judges whether it fits the goal.",
+            "owner": "Teammate",
+            "mine": false
+          },
+          {
+            "title": "Poki alert",
+            "desc": "If distraction lasts past the threshold, it alerts on screen.",
+            "owner": "Mine",
+            "mine": true
+          }
+        ],
+        "reasonsTitle": "Why it is designed this way",
+        "reasons": [
+          {
+            "decision": "A macOS app (Electron) instead of web",
+            "reason": "Checking the active app and capturing the screen need macOS permissions. React is kept, and device features run in the Main process.",
+            "alternative": "A web service"
+          },
+          {
+            "decision": "Login tokens stay in Main",
+            "reason": "Even with XSS in the Renderer, tokens cannot be read directly. They are stored in Keychain and requests are sent from Main.",
+            "alternative": "localStorage · screen memory"
+          },
+          {
+            "decision": "No Node access for screens",
+            "reason": "contextIsolation allows only approved APIs, and Main rechecks that the window sending IPC is trusted.",
+            "alternative": "Allowing nodeIntegration"
+          },
+          {
+            "decision": "Focus time is computed in Main",
+            "reason": "performance.now() never goes backwards when system time changes. A reloaded screen gets Main's value and continues.",
+            "alternative": "setInterval · Date.now() on screen"
+          },
+          {
+            "decision": "Hold judgment when AI fails",
+            "reason": "A wrong alert breaking study costs more. Held time is excluded from the distraction ratio.",
+            "alternative": "Treat as distraction and alert"
+          }
+        ]
+      },
+      "troubles": [
+        {
+          "title": "A new connection for every API request",
+          "results": [
+            {
+              "value": "697.7\u00a0→\u00a0361.3ms",
+              "label": "Home data display · -48%"
+            },
+            {
+              "value": "524.5\u00a0→\u00a0168ms",
+              "label": "Calendar query · -68%"
+            },
+            {
+              "value": "675\u00a0→\u00a0288ms",
+              "label": "Focus record save · -57%"
+            }
+          ],
+          "note": "Medians on the deployed server. Home and calendar: 10 runs per build. Saves: 19 log entries before and 12 after, compared in periods with similar read speed. I did not count connections directly.",
+          "links": [
+            {
+              "label": "PR #598",
+              "href": "https://github.com/What-a-move/FocusOn/pull/598"
+            },
+            {
+              "label": "PR #691",
+              "href": "https://github.com/What-a-move/FocusOn/pull/691"
+            }
+          ],
+          "steps": [
+            {
+              "label": "Problem",
+              "text": "Data appeared late on returning home, and saves were about 3× slower than reads."
+            },
+            {
+              "label": "Cause",
+              "text": "Saves went every 10 seconds but idle connections closed after 4, so I concluded each request opened a new TCP and TLS connection."
+            },
+            {
+              "label": "Fix",
+              "text": "Kept idle connections for 12 seconds with a shared undici pool. Applied it to reads first, checked for duplicate sends, then extended it to saves."
+            }
+          ]
+        },
+        {
+          "title": "Token coming back after logout",
+          "results": [
+            {
+              "value": "1\u00a0→\u00a00",
+              "label": "Tokens left after logout"
+            },
+            {
+              "value": "2\u00a0→\u00a01",
+              "label": "Duplicate refresh on app restore"
+            }
+          ],
+          "note": "Started from a teammate's review and suggested change. Measured by reproducing the case with a mock API and Keychain.",
+          "links": [
+            {
+              "label": "Issue #77",
+              "href": "https://github.com/What-a-move/FocusOn/issues/77"
+            },
+            {
+              "label": "PR #78",
+              "href": "https://github.com/What-a-move/FocusOn/pull/78"
+            }
+          ],
+          "steps": [
+            {
+              "label": "Problem",
+              "text": "A token refresh that finished after logout saved the token to Keychain again."
+            },
+            {
+              "label": "Cause",
+              "text": "I first assumed a server problem, but it was the order of local writes. It saved without checking whether the request came from a previous login."
+            },
+            {
+              "label": "Fix",
+              "text": "Serialized token work through one queue and discarded responses from a different login generation. Fixed five related issues together."
+            }
+          ]
+        },
+        {
+          "title": "No alert while scrolling through Shorts",
+          "results": [
+            {
+              "value": "No alert\u00a0→\u00a0about 35s",
+              "label": "Before: no alert in 3m 29s. After: first alert in about 35s"
+            }
+          ],
+          "note": "Checked once before and once after in the real app. Alert strength after the fix was not recorded.",
+          "links": [
+            {
+              "label": "PR #701",
+              "href": "https://github.com/What-a-move/FocusOn/pull/701"
+            }
+          ],
+          "steps": [
+            {
+              "label": "Problem",
+              "text": "The report showed 2 minutes of distraction, but Poki never appeared."
+            },
+            {
+              "label": "Cause",
+              "text": "Chrome screens were told apart by window title, so each new video became a new screen and cut off the distraction time."
+            },
+            {
+              "label": "Fix",
+              "text": "Switched the key to windowId so the value holds within a window and distraction time keeps accumulating."
+            }
+          ]
+        }
+      ],
+      "improve": {
+        "lead": "At SoftWave 2026 (12.02 — 12.04) I heard 66 pieces of on-site feedback (4.6/5 average) and improved the flow and size.",
+        "timeline": [
+          {
+            "date": "11.30",
+            "title": "v0.1.0 first release",
+            "desc": "Open for anyone to download"
+          },
+          {
+            "date": "12.02 — 04",
+            "title": "SoftWave exhibition",
+            "desc": "Live demos at the booth"
+          },
+          {
+            "date": "12.19",
+            "title": "v0.1.1",
+            "desc": "Signup freeze fix, auto update"
+          },
+          {
+            "date": "12.20",
+            "title": "v0.1.2",
+            "desc": "Session sync and report fixes"
+          },
+          {
+            "date": "12.22",
+            "title": "v0.1.3",
+            "desc": "Shorts alert and quit fixes"
+          }
+        ],
+        "items": [
+          {
+            "title": "Writing tasks in English",
+            "results": [
+              {
+                "value": "40\u00a0→\u00a0100",
+                "label": "English input limit (characters)"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Feedback",
+                "text": "\"I want to write tasks in English.\" The app accepted 100 characters but the DB limit was 40, so saving failed."
+              },
+              {
+                "label": "Improvement",
+                "text": "Set 40 for Korean and 100 for English and aligned the app, server and AI limits."
+              },
+              {
+                "label": "Result",
+                "text": "English tasks can be saved without truncation or failure."
+              }
+            ]
+          },
+          {
+            "title": "Simplifying the end screens",
+            "results": [
+              {
+                "value": "4\u00a0→\u00a01 screens",
+                "label": "Screens after a session"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Feedback",
+                "text": "\"The screen feels cluttered.\" Ending a session meant passing four screens in turn."
+              },
+              {
+                "label": "Improvement",
+                "text": "Gathered the split content into one focus report and redesigned every screen in the app."
+              },
+              {
+                "label": "Result",
+                "text": "After a session, one screen shows focused, away and undecided time and study notes."
+              }
+            ]
+          },
+          {
+            "title": "Smaller install size",
+            "results": [
+              {
+                "value": "30.92\u00a0→\u00a01.13MB",
+                "label": "App image size"
+              },
+              {
+                "value": "10.27\u00a0→\u00a00.43MB",
+                "label": "Chrome extension package"
+              }
+            ],
+            "links": [
+              {
+                "label": "PR #586",
+                "href": "https://github.com/What-a-move/FocusOn/pull/586"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "App images alone were 30.92MB and the extension package 10.27MB."
+              },
+              {
+                "label": "Improvement",
+                "text": "Converted all images to 2× WebP and removed unused extension images too."
+              },
+              {
+                "label": "Result",
+                "text": "Cut app images by 96.3% and the extension package by 95.8%."
+              }
+            ]
+          }
+        ],
+        "limit": "This is on-site feedback, not the result of long-term use."
+      },
+      "ai": {
+        "title": "Using and verifying AI",
+        "lead": "Testing AI-assisted code in real environments, I confirmed the causes of 4 problems.",
+        "steps": ["Design", "Build · Review", "Device testing"],
+        "how": [
+          {
+            "title": "What I decided",
+            "desc": "Problem definition, specs, done criteria and AI working rules (AGENTS.md)"
+          },
+          {
+            "title": "What I did with AI",
+            "desc": "Implemented with Claude Code and Codex, reviewed PRs with CodeRabbit"
+          },
+          {
+            "title": "What I verified",
+            "desc": "Checked behavior with QA builds and real devices, and logged reproduced defects"
+          }
+        ],
+        "casesTitle": "Defects I found myself in AI-assisted code",
+        "cases": [
+          {
+            "title": "No Poki alert while looking at a phone",
+            "links": [
+              {
+                "label": "#432",
+                "href": "https://github.com/What-a-move/FocusOn/issues/432"
+              },
+              {
+                "label": "#433",
+                "href": "https://github.com/What-a-move/FocusOn/issues/433"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Poki did not appear even while looking at a phone."
+              },
+              {
+                "label": "What I did",
+                "text": "Reproduced 2 minutes of phone use, traced logs and found the accumulated time resetting 4 seconds before the alert."
+              },
+              {
+                "label": "Result",
+                "text": "Flickers within 6 seconds now keep the away time. Not yet rechecked in the real app."
+              }
+            ]
+          },
+          {
+            "title": "A latent defect letting disallowed values pass validation",
+            "links": [
+              {
+                "label": "#614",
+                "href": "https://github.com/What-a-move/FocusOn/issues/614"
+              },
+              {
+                "label": "#623",
+                "href": "https://github.com/What-a-move/FocusOn/issues/623"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "A disallowed value could pass, but no path from the app screens produced it, so it stayed hidden."
+              },
+              {
+                "label": "What I did",
+                "text": "Reproduced the exception with constructor and __proto__ inputs."
+              },
+              {
+                "label": "Result",
+                "text": "Object.hasOwn now lets only own keys pass."
+              }
+            ]
+          },
+          {
+            "title": "Only screen text recognition quitting without a response",
+            "links": [
+              {
+                "label": "#140",
+                "href": "https://github.com/What-a-move/FocusOn/issues/140"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Active app lookup worked, so it was easy to miss that only text recognition quit without a response."
+              },
+              {
+                "label": "What I did",
+                "text": "Reproduced it on a real device by running that feature alone."
+              },
+              {
+                "label": "Result",
+                "text": "Initializing the macOS display connection first made it work."
+              }
+            ]
+          },
+          {
+            "title": "Rejecting AI's wrong cause with a verification condition",
+            "links": [
+              {
+                "label": "#641",
+                "href": "https://github.com/What-a-move/FocusOn/issues/641"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "AI concluded that a missing install setting was the cause."
+              },
+              {
+                "label": "What I did",
+                "text": "I set the condition to compare before and after the change. AI ran the comparison."
+              },
+              {
+                "label": "Result",
+                "text": "Confirmed the guess was wrong and fixed the real cause, a conflict between simultaneous installs."
+              }
+            ]
+          }
+        ]
+      },
       "screens": [
         {
           "title": "Making tasks concrete",
@@ -193,191 +690,336 @@
           "title": "My focus pattern",
           "desc": "Shows your best hours and tasks. Hidden until there are 3 sessions."
         }
-      ],
-      "screensNote": "Users and records on screen are fictional.",
-      "arch": {
-        "note": "I owned the desktop app and Chrome extension; teammates owned the Core and analysis servers.",
-        "alt": "FocusOn architecture diagram, labelled in Korean. The Electron desktop app (session control, camera analysis, over HTTPS) and the Chrome extension (tab movement) talk to the Core server (Spring Boot) on AWS EC2. The Core server, in Docker Compose with PostgreSQL, also connects to a Redis cache, the analysis server (FastAPI) and Google OAuth. The analysis server calls the OpenAI API."
-      },
-      "troubles": [
-        {
-          "title": "A new connection for every API request",
-          "results": [
-            {
-              "value": "697.7\u00a0→\u00a0361.3ms",
-              "label": "Home data display"
-            },
-            {
-              "value": "524.5\u00a0→\u00a0168ms",
-              "label": "Calendar query"
-            },
-            {
-              "value": "675\u00a0→\u00a0288ms",
-              "label": "Focus record save"
-            }
-          ],
-          "problem": "Data appeared late on returning home, and saves were about 3× slower than reads.",
-          "cause": "Saves went every 10 seconds but idle connections closed after 4. I concluded each one opened a new TCP and TLS connection.",
-          "fix": "Built a shared pool that keeps connections for 12 seconds and applied it to reads first. After checking a dropped save is not sent twice, I extended it to saves.",
-          "note": "Medians on the deployed server. Home and calendar: 10 runs per build. Saves: 19 log entries before and 12 after, compared in periods with similar read speed. I did not count connections directly.",
-          "links": [
-            {
-              "label": "PR #598",
-              "href": "https://github.com/What-a-move/FocusOn/pull/598"
-            },
-            {
-              "label": "PR #691",
-              "href": "https://github.com/What-a-move/FocusOn/pull/691"
-            }
-          ]
-        },
-        {
-          "title": "Token coming back after logout",
-          "results": [
-            {
-              "value": "1\u00a0→\u00a00",
-              "label": "Tokens left after logout"
-            },
-            {
-              "value": "2\u00a0→\u00a01",
-              "label": "Duplicate refresh on app restore"
-            }
-          ],
-          "problem": "A token refresh that finished late saved the token to Keychain again right after logout.",
-          "cause": "I first suspected the server, but the order of local writes was the problem. It saved without checking whether the request came from a previous login.",
-          "fix": "Ran token work one at a time through a queue and checked the login generation before saving. Fixed five related issues together.",
-          "note": "Started from a teammate's review and suggested change. Measured by recreating the case with a fake API and Keychain.",
-          "links": [
-            {
-              "label": "PR #78",
-              "href": "https://github.com/What-a-move/FocusOn/pull/78"
-            }
-          ]
-        },
-        {
-          "title": "No alert while scrolling through Shorts",
-          "results": [
-            {
-              "value": "No alert\u00a0→\u00a0about 35s",
-              "label": "From no alert in 3m 29s of Shorts to an alert in about 35s"
-            }
-          ],
-          "problem": "The report showed 2 minutes of distraction, but Poki never appeared.",
-          "cause": "Chrome screens were told apart by window title, so each new video became a new screen and reset the distraction time.",
-          "fix": "Switched the key to windowId and let the extension block protected tabs itself.",
-          "note": "Checked once before and once after in the real app. Alert strength before was 'normal'; after was not recorded.",
-          "links": [
-            {
-              "label": "PR #701",
-              "href": "https://github.com/What-a-move/FocusOn/pull/701"
-            }
-          ]
-        }
-      ],
-      "improve": {
-        "lead": "We exhibited at SoftWave 2026, listened to visitors and refined the flow and size.",
-        "items": [
-          {
-            "title": "Writing tasks in English",
-            "result": "English input limit 40\u00a0→\u00a0100",
-            "desc": "The app and DB limits differed, so saving failed. Set 40 for Korean and 100 for English and aligned app, server and AI."
-          },
-          {
-            "title": "Simplifying the end screens",
-            "result": "Screens after a session 4\u00a0→\u00a01",
-            "desc": "Ending a session meant passing four screens. Merged them into one focus report."
-          },
-          {
-            "title": "Smaller install size",
-            "result": "App images 30.92\u00a0→\u00a01.13MB, extension package 10.27\u00a0→\u00a00.43MB",
-            "desc": "Converted to 2× WebP and cleaned up images."
-          }
-        ],
-        "limit": "This is on-site feedback, not the result of long-term use."
-      },
-      "ai": {
-        "how": [
-          {
-            "title": "What I decided",
-            "desc": "Problem definition, specs, done criteria and AI working rules (AGENTS.md)"
-          },
-          {
-            "title": "What I did with AI",
-            "desc": "Implemented with Claude Code and Codex, reviewed PRs with CodeRabbit"
-          },
-          {
-            "title": "What I verified",
-            "desc": "Checked behavior with QA builds and real devices, and logged reproduced defects"
-          }
-        ],
-        "casesTitle": "Defects I found myself in AI-assisted code",
-        "cases": [
-          {
-            "title": "Camera state machine reset by a single flicker",
-            "desc": "Found in logs after reproducing 2 minutes of phone use in the real app. A single non-AWAY result reset the away timer. Rechecking in the real app after the fix is still pending."
-          },
-          {
-            "title": "Missing OS initialization in a macOS helper",
-            "desc": "Saw only text recognition stop on a real device and reproduced it by running it alone. Using only RunLoop.main.run() skipped implicit OS initialization."
-          }
-        ]
-      },
-      "highlights": [
-        {
-          "value": "697.7 → 361.3ms",
-          "label": "Home data display time (p50, production)"
-        },
-        {
-          "value": "66 · 4.6/5",
-          "label": "On-site reviews, SoftWave 2026"
-        },
-        {
-          "value": "30.92 → 1.13MB",
-          "label": "App image size (-96.3%)"
-        },
-        {
-          "value": "v0.1.0 → v0.1.3",
-          "label": "Automated code signing and Apple notarization"
-        }
       ]
     },
     "capteam": {
-      "background": [
-        "Friends teaming up left roles lopsided, and team work got scattered.",
-        "Teachers assigning teams had to compare each student's role, skills and style at once. After teams were set, notices, chats, plans and logs were in different places."
+      "highlights": [
+        {
+          "value": "Grand Prize",
+          "label": "2026 school capstone project (team award)"
+        },
+        {
+          "value": "School release",
+          "label": "Deployed for 59 students and 2 teachers"
+        },
+        {
+          "value": "FIX 2026",
+          "label": "Exhibited at the ICT expo (EXCO, Daegu)"
+        }
       ],
-      "approach": "A survey collects skills and working style, AI suggests teams, and the teacher reads the reasons and decides. Chat, notices, logs and project plans after that live in one place.",
-      "intro": "A web service that analyzes students by survey, suggests teams and carries on into team work. It was deployed for 59 students and 2 teachers at school.",
+      "problemLead": "When friends teamed up, roles piled up on one side.",
+      "problemContext": "Teachers assigning teams had to compare each student's role, skills and style at once, and after teams were set, activity information was scattered.",
+      "problemPairs": [
+        {
+          "problem": "No common basis to compare students",
+          "problemDesc": "A name list does not show what role someone can take",
+          "solution": "Survey-based student analysis",
+          "solutionDesc": "Shows preferred role, build experience and teamwork style per student"
+        },
+        {
+          "problem": "Roles and experience cluster in one team",
+          "problemDesc": "Some teams lack roles while experienced students gather in one",
+          "solution": "AI team and leader suggestions",
+          "solutionDesc": "Suggests per grade using role spread, experience and teamwork style"
+        },
+        {
+          "problem": "Suggestions must fit the class",
+          "problemDesc": "Circumstances a survey can't show require changes",
+          "solution": "Teacher review and re-suggestion",
+          "solutionDesc": "Swap students after reading reasons, or add conditions and regenerate"
+        },
+        {
+          "problem": "Team activity is scattered",
+          "problemDesc": "Notices, chats, plans and logs checked in different places",
+          "solution": "One connected team space",
+          "solutionDesc": "Chat, notices, plans and logs in one place"
+        },
+        {
+          "problem": "Progress gathered again and again",
+          "problemDesc": "Teachers collected plan progress and log submissions each time",
+          "solution": "Progress per team",
+          "solutionDesc": "Plan status and log submissions on one screen"
+        }
+      ],
+      "serviceLead": "A web service that analyzes students by survey, suggests teams and carries on into team work.",
+      "serviceItems": [
+        {
+          "label": "Student",
+          "desc": "Answers a survey on skills, teamwork and execution, then writes chat, notices, logs and plans in the assigned team."
+        },
+        {
+          "label": "Teacher",
+          "desc": "Reviews AI teams and reasons, swaps members or adds conditions to regenerate, then approves."
+        }
+      ],
       "role": [
         {
           "title": "Every student and teacher screen",
-          "desc": "Survey, team building, chat, notices, logs and project plans."
+          "desc": "Built survey, team building, chat, notices, logs and project plans.",
+          "tag": "React Router · Zustand"
         },
         {
-          "title": "Real-time chat with read counts and presence",
-          "desc": "Merged scattered connections into one and reconnects after 15 seconds."
+          "title": "AI team building that survives a refresh",
+          "desc": "Stores the job number for 30 minutes and shows finished teams first.",
+          "tag": "localStorage · 1s polling"
+        },
+        {
+          "title": "Comparing regenerated suggestions with previous ones",
+          "desc": "Add conditions in text, regenerate, compare, then apply or cancel.",
+          "tag": "Suggestion versions"
+        },
+        {
+          "title": "Real-time chat that reconnects after drops",
+          "desc": "Reconnects after 15 seconds and rechecks the token right before connecting.",
+          "tag": "WebSocket · STOMP"
+        },
+        {
+          "title": "Screens that open by role and progress",
+          "desc": "Blocks users with a different role or an unfinished survey.",
+          "tag": "Route guards"
+        },
+        {
+          "title": "Login that survives token expiry",
+          "desc": "Reissues only once and resends failed requests.",
+          "tag": "Axios interceptor"
         },
         {
           "title": "A flow where AI suggests and the teacher decides",
-          "desc": "Teachers can read reasons, swap members or build teams by hand."
+          "desc": "Teachers read reasons, then swap members or build teams by hand.",
+          "tag": "Teacher approval"
         },
         {
-          "title": "All screens designed in Figma first",
-          "desc": "Including loading, error and empty states; trait scores as radar charts."
+          "title": "All screens designed in Figma first, plus responsive layout",
+          "desc": "Designed loading, error and empty states and mobile screens.",
+          "tag": "Figma · Recharts"
         },
         {
-          "title": "Push for log deadlines, notices and chat",
-          "desc": "No duplicate alert while the chat screen is open."
+          "title": "Push for log deadlines, notices and chat, plus operations metrics checks",
+          "desc": "No duplicate alert while the chat screen is open. I spotted excessive calls in operations metrics and applied the fix AI suggested to cut repeat calls.",
+          "tag": "Firebase FCM · Vercel"
         }
       ],
       "roleNote": "The later implementation relied heavily on AI. Teammates built the server and AI analysis.",
+      "arch": {
+        "note": "I owned the web screens; teammates owned the Core and analysis servers.",
+        "alt": "CapTeam architecture diagram, labelled in Korean. The React client talks to the Core server (Spring Boot) on AWS EC2 over REST and STOMP. The Core server connects to MySQL, the analysis server (FastAPI), Amazon S3 and Firebase (FCM); the analysis server connects to the OpenAI API. Firebase delivers push notifications, chat and announcements to the React client.",
+        "flowTitle": "User flow",
+        "flowGroups": [
+          {
+            "label": "Student",
+            "steps": [
+              {
+                "title": "Login",
+                "desc": "Student screens after JWT auth"
+              },
+              {
+                "title": "Survey",
+                "desc": "Enter role and skill experience"
+              },
+              {
+                "title": "Check team",
+                "desc": "See the confirmed team and members"
+              },
+              {
+                "title": "Team work",
+                "desc": "Notices, logs and project plan"
+              },
+              {
+                "title": "Team chat",
+                "desc": "Real-time messages and read status"
+              }
+            ]
+          },
+          {
+            "label": "Admin",
+            "steps": [
+              {
+                "title": "Login",
+                "desc": "Enter admin-only routes"
+              },
+              {
+                "title": "Manage students",
+                "desc": "Student info and survey answers"
+              },
+              {
+                "title": "AI team building",
+                "desc": "Progress and finished teams"
+              },
+              {
+                "title": "Review results",
+                "desc": "Check reasons and swap members"
+              },
+              {
+                "title": "Approve · run",
+                "desc": "Confirm teams and manage chat"
+              }
+            ]
+          }
+        ],
+        "reasonsTitle": "Why it is designed this way",
+        "reasons": [
+          {
+            "decision": "The teacher decides last",
+            "reason": "AI suggestions are not final; teachers can read reasons and swap members."
+          },
+          {
+            "decision": "Show finished teams first",
+            "reason": "Polls job status every second and adds teams without waiting for all of them."
+          },
+          {
+            "decision": "One chat connection",
+            "reason": "Merged scattered connections and reconnects 15 seconds after a drop."
+          },
+          {
+            "decision": "Check the token before connecting",
+            "reason": "Rechecks the access token right before connecting, so an expired one isn't used."
+          }
+        ]
+      },
+      "improve": {
+        "lead": "After the school release I improved it from user feedback, and we exhibited at ICT Expo FIX 2026 (2026.10.21 — 10.24 · EXCO, Daegu).",
+        "items": [
+          {
+            "title": "Team results without waiting",
+            "results": [
+              {
+                "value": "All at once after 3 minutes\u00a0→\u00a0as each finishes",
+                "label": "When results appear"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Feedback",
+                "text": "\"Team building takes 3 minutes, which is too long.\" Results showed only after every team finished."
+              },
+              {
+                "label": "Improvement",
+                "text": "Generated teams in parts and polled every second, adding progress and finished teams to the screen."
+              },
+              {
+                "label": "Result",
+                "text": "The first team shows right away, and progress of the same job continues after a refresh."
+              }
+            ]
+          },
+          {
+            "title": "Switching accounts before the survey",
+            "steps": [
+              {
+                "label": "Feedback",
+                "text": "The survey screen had no logout or account switch, so a wrong login just carried on."
+              },
+              {
+                "label": "Improvement",
+                "text": "Added an account switch button to the survey start screen and tidied logout."
+              },
+              {
+                "label": "Result",
+                "text": "You can switch accounts before starting the survey."
+              }
+            ]
+          }
+        ],
+        "feedbackTitle": "Visitor feedback at FIX 2026",
+        "feedback": [
+          {
+            "label": "Team makeup",
+            "desc": "Balanced mix of styles and fields; a system schools actually need"
+          },
+          {
+            "label": "AI use",
+            "desc": "Showing the assignment reasons makes results trustworthy"
+          },
+          {
+            "label": "Polish",
+            "desc": "Clean screens, and a separate teacher view is good"
+          }
+        ],
+        "limit": "There are no usage logs, so actual frequency of use is unknown."
+      },
+      "ai": {
+        "title": "Problem solving and AI use",
+        "lead": "Problems from excessive calls, duplicate generation and chat room switching were resolved.",
+        "steps": ["Found myself", "What AI did", "Scope of use"],
+        "how": [
+          {
+            "title": "Excessive calls",
+            "desc": "Spotted in operations metrics"
+          },
+          {
+            "title": "Solutions",
+            "desc": "Suggested and implemented"
+          },
+          {
+            "title": "Later implementation",
+            "desc": "Relied heavily on AI; teammates built the server and AI analysis"
+          }
+        ],
+        "casesTitle": "3 problems solved",
+        "cases": [
+          {
+            "title": "Finding excessive calls and cutting server requests",
+            "results": [
+              {
+                "value": "2\u00a0→\u00a01",
+                "label": "Summary queries · socket connections"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "The same queries and socket connections ran twice, and hidden tabs kept polling."
+              },
+              {
+                "label": "What I did",
+                "text": "Spotted excessive calls in Vercel Edge Requests and raised the problem."
+              },
+              {
+                "label": "Result",
+                "text": "In-flight results are shared, hidden tabs stop polling and chat connections are merged. AI proposed the solution."
+              }
+            ]
+          },
+          {
+            "title": "Team building that runs once even after refresh",
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Clicking generate again or refreshing overlapped jobs."
+              },
+              {
+                "label": "Fix",
+                "text": "Stored the job number in localStorage for 30 minutes; while it exists, new requests are blocked and progress is polled every second."
+              },
+              {
+                "label": "Result",
+                "text": "After a refresh, the same job continues without duplicates."
+              }
+            ]
+          },
+          {
+            "title": "Chats that do not mix when switching rooms",
+            "note": "AI found and fixed this one.",
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "A late response from the previous room overwrote the new room's messages."
+              },
+              {
+                "label": "Fix",
+                "text": "Marked the previous request as ignored and discarded its response."
+              }
+            ]
+          }
+        ]
+      },
       "screens": [
         {
           "title": "Survey",
           "desc": "Answer technical, teamwork and execution questions step by step with progress."
         },
         {
-          "title": "Student management",
+          "title": "Student management modal",
           "desc": "Skill, lead preference, response reliability, AI analysis and trait scores."
         },
         {
@@ -396,79 +1038,357 @@
           "title": "Chat",
           "desc": "Real-time messages, read counts and online members per channel."
         }
-      ],
-      "arch": {
-        "note": "I owned the web screens; teammates owned the Core and analysis servers.",
-        "alt": "CapTeam architecture diagram, labelled in Korean. The React client talks to the Core server (Spring Boot) on AWS EC2 over REST and STOMP. The Core server connects to MySQL, the analysis server (FastAPI), Amazon S3 and Firebase (FCM); the analysis server connects to the OpenAI API. Firebase delivers push notifications, chat and announcements to the React client."
-      },
-      "troubles": [
-        {
-          "title": "Another room's messages showing",
-          "problem": "Switching rooms fast let a late response overwrite the new room.",
-          "fix": "Ignores responses from the previous request after a room change.",
-          "note": "AI found and fixed this one."
-        }
-      ],
-      "improve": {
-        "lead": "After deploying at school we fixed things from feedback and metrics, then exhibited at ICT Expo FIX 2026.",
-        "items": [
-          {
-            "title": "Waiting 3 minutes for team building",
-            "result": "All at once after 3 minutes\u00a0→\u00a0as each finishes",
-            "desc": "Nothing showed until every team was done. Teams are now generated in parts with progress, and each appears when finished."
-          },
-          {
-            "title": "Server requests growing from repeat calls",
-            "result": "Summary queries and WebSocket connections 2\u00a0→\u00a01",
-            "desc": "I saw far too many requests in Vercel Edge Requests and raised it. Identical requests share one result, hidden tabs stop polling, and chat uses one connection."
-          }
-        ],
-        "limit": "There are no usage logs, so actual frequency of use is unknown. I found and raised the repeat-call problem; the solution came from AI's suggestion, which I applied."
-      },
-      "highlights": [
-        {
-          "value": "Grand Prize",
-          "label": "2026 school capstone project (team award)"
-        },
-        {
-          "value": "School release",
-          "label": "Deployed for 59 students and 2 teachers"
-        },
-        {
-          "value": "FIX 2026",
-          "label": "Exhibited at the ICT expo (EXCO, Daegu)"
-        }
       ]
     },
     "hanzanhae": {
-      "background": [
-        "When absorbed in work, I kept missing the time to drink water."
+      "highlights": [
+        {
+          "value": "31.2 → 0.4%",
+          "label": "Dropped frames (120Hz, fake camera input)"
+        },
+        {
+          "value": "60 → 0",
+          "label": "Tasks over 50ms (15s sample)"
+        },
+        {
+          "value": "v1.0.0 → v1.0.1",
+          "label": "Auto-update verified on signed, notarized builds"
+        },
+        {
+          "value": "Solo",
+          "label": "Planning · Architecture · UI · Electron · Release"
+        }
       ],
-      "approach": "I put a pot on the screen so it stays visible during work, and counted sips so there is no amount to write down each time. The camera recognizes drinking, and records are saved only on the Mac.",
-      "intro": "A macOS app where caring for a pot at the edge of your screen reminds you to drink. Released for Apple Silicon.",
+      "period": "2026.11 — Present",
+      "problemLead": "When absorbed in work, I kept missing the time to drink water.",
+      "problemContext": "Starting from my own trouble, I designed it to be visible on screen and logged in one go.",
+      "problemPairs": [
+        {
+          "problem": "Missing water time when absorbed",
+          "problemDesc": "The tumbler is on the desk but goes untouched",
+          "solution": "A small pot on screen",
+          "solutionDesc": "Wilts without water and reminds at set times"
+        },
+        {
+          "problem": "Logging after drinking is a chore",
+          "problemDesc": "If you must open an app, you put it off",
+          "solution": "Camera auto logging",
+          "solutionDesc": "Recognizes drinking and logs one sip"
+        },
+        {
+          "problem": "Hard to know how many mL",
+          "problemDesc": "You can't note the amount for every sip",
+          "solution": "Sips and amount logged separately",
+          "solutionDesc": "The goal counts sips; amount is logged only when the tumbler is emptied"
+        },
+        {
+          "problem": "Little reason to keep logging",
+          "problemDesc": "Numbers alone don't show the habit building",
+          "solution": "A growing pot",
+          "solutionDesc": "Grows from sprout to flower as records build up"
+        }
+      ],
+      "serviceLead": "A macOS app where caring for a pot at the edge of your screen reminds you to drink. Released for Apple Silicon.",
+      "serviceItems": [
+        {
+          "label": "Drinking",
+          "desc": "The camera judges drinking and logs one sip. You can also log by button, and cancel within 8 seconds."
+        },
+        {
+          "label": "Emptied",
+          "desc": "Click the watering can to log the tumbler's capacity as amount."
+        },
+        {
+          "label": "Over time",
+          "desc": "The pot grows through 4 stages from sprout to flower, and vitality slowly drops when you stop."
+        },
+        {
+          "label": "Data",
+          "desc": "No account or server; records stay on this Mac and camera video is never saved or sent."
+        }
+      ],
       "role": [
         {
           "title": "Every screen and feature: pot, dashboard, settings",
-          "desc": "Today, history and settings, with the last 7 days and streaks."
+          "desc": "Screens get only functions allowed in preload; storage and OS work run in Main. Split into today, history and settings with the last 7 days and streaks.",
+          "tag": "IPC · contextBridge"
         },
         {
-          "title": "Judges drinking from face, pose and cup together",
-          "desc": "Zooms around the hand to find small or hidden cups."
+          "title": "A pot that sits on screen without blocking work",
+          "desc": "Only the pot catches clicks; empty space passes them to the app behind. Shown on all spaces including full screen, without taking keyboard focus.",
+          "tag": "macOS panel window"
+        },
+        {
+          "title": "A pot window that remembers where you moved it",
+          "desc": "If monitor changes push it off screen, it returns inside the work area.",
+          "tag": "Screen coordinate fix"
         },
         {
           "title": "Saved on your Mac without account or server",
-          "desc": "Record, vitality and growth are one transaction, so nothing is half saved."
+          "desc": "Record, vitality and growth are one transaction, so nothing is half saved.",
+          "tag": "SQLite transactions"
         },
         {
-          "title": "A goal counted in sips, not mL",
-          "desc": "No noting mL each time; tumbler amount is optional."
+          "title": "Automatic backup before changing the storage schema",
+          "desc": "If a copy can't be made, the change stops and existing records stay.",
+          "tag": "Schema migration"
         },
         {
-          "title": "Automated signing, Apple notarization and upload",
-          "desc": "Confirmed auto update from v1.0.0 to v1.0.1."
+          "title": "Judging drinking from face, pose and cup together",
+          "desc": "Zooms around the hand to check small or hidden cups. Remembers a cup on the desk to avoid false detections, ignores a hand brushing past, and won't count again within 5 seconds.",
+          "tag": "MediaPipe · Web Worker"
+        },
+        {
+          "title": "One frame every 0.25s to prevent stutter",
+          "desc": "Sends the next frame only after the previous analysis ends; video is never saved or sent.",
+          "tag": "Web Worker"
+        },
+        {
+          "title": "A goal counted in sips, not mL, and 20 pot state rules",
+          "desc": "No noting mL each time; tumbler amount is optional. 4 growth stages and 5 vitality levels combine into the current state.",
+          "tag": "Planning · Design"
+        },
+        {
+          "title": "Release with signing, Apple notarization and auto update, plus landing page",
+          "desc": "Confirmed auto update from v1.0.0 to v1.0.1. The landing page offers the installer download and how to use it.",
+          "tag": "GitHub Actions · Next.js"
         }
       ],
       "roleNote": "A solo project, implemented together with AI.",
+      "screensNote": "Screens show sample records.",
+      "screensExtra": {
+        "title": "A pot that changes as you drink",
+        "items": [
+          {
+            "value": "−10 per hour",
+            "label": "While in use"
+          },
+          {
+            "value": "−2 per hour",
+            "label": "While away"
+          },
+          {
+            "value": "+6",
+            "label": "Each sip of water"
+          },
+          {
+            "value": "+15",
+            "label": "Emptying the tumbler"
+          }
+        ],
+        "note": "Set so that drinking twice an hour slowly raises vitality. With the camera off, emptying the tumbler adds 30."
+      },
+      "arch": {
+        "note": "Video never leaves the device; only the result is recorded.",
+        "alt": "한잔해 architecture diagram, labelled in Korean. On the user's Mac, the React renderer (dashboard, garden widget) works with a MediaPipe Web Worker (camera analysis) and talks to Electron Main (record checks, windows) through Preload IPC. Electron Main uses SQLite and macOS APIs, and checks GitHub Releases for new versions to download. GitHub Actions signs, notarizes and publishes releases; a Next.js landing page on Vercel links the latest DMG.",
+        "flowTitle": "Camera auto logging flow",
+        "flow": [
+          {
+            "title": "Collect frames",
+            "desc": "Copies camera video frame by frame to a Web Worker; the next is sent only after analysis ends.",
+            "owner": "Every 0.25s"
+          },
+          {
+            "title": "Analyze with three models",
+            "desc": "MediaPipe finds face, pose and cup and computes head angle and hand and mouth positions.",
+            "owner": "Web Worker"
+          },
+          {
+            "title": "Check the hand holding a cup",
+            "desc": "When a hand rises above the chest, the area around it is enlarged and searched again. A cup spot empty for 0.6s or more counts as picked up.",
+            "owner": "Zoom around hand"
+          },
+          {
+            "title": "Judge drinking",
+            "desc": "Head tilted 8° or more for 0.3s, or a mouth shape holding a straw, counts as drinking.",
+            "owner": "Same hand only"
+          },
+          {
+            "title": "One sip on lowering the hand",
+            "desc": "Confirmed as one sip when that hand leaves the mouth for 0.4s or more; repeats within 5s are ignored.",
+            "owner": "No duplicates"
+          },
+          {
+            "title": "Save and undo",
+            "desc": "Only the verdict goes to Main, which checks date and goal, saves it and shows undo for 8 seconds.",
+            "owner": "SQLite"
+          }
+        ],
+        "reasonsTitle": "Why it is designed this way",
+        "reasons": [
+          {
+            "decision": "Analysis in a Web Worker",
+            "reason": "On the same thread each analysis stalled about 91ms, so it was separated from the screen."
+          },
+          {
+            "decision": "Back up before changing",
+            "reason": "A copy preserves records if an update fails; if backup fails, the change is aborted."
+          },
+          {
+            "decision": "Same request only once",
+            "reason": "A request number is stored so a resent request is skipped even if a response is lost."
+          }
+        ]
+      },
+      "improveTitle": "Improvements after use",
+      "improve": {
+        "lead": "I fixed problems found while using it myself and checked them again in the real app.",
+        "items": [
+          {
+            "title": "A pot visible even in full screen",
+            "results": [
+              {
+                "value": "Always visible",
+                "label": "Confirmed in real full screen"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Even with 'always on top', the pot vanished when another app went full screen."
+              },
+              {
+                "label": "Improvement",
+                "text": "Changed the normal window to a macOS panel window shown on all spaces, ordered below the Dock."
+              },
+              {
+                "label": "Result",
+                "text": "The pot stays visible even while absorbed in work."
+              }
+            ]
+          },
+          {
+            "title": "One sip, logged once",
+            "results": [
+              {
+                "value": "Only 1 log",
+                "label": "Press again within 3s to confirm"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Repeated clicks, or a click right after a camera log, recorded duplicates above the actual count."
+              },
+              {
+                "label": "Improvement",
+                "text": "A second press within 3 seconds asks once, with different messages for repeated clicks and right after a camera log."
+              },
+              {
+                "label": "Result",
+                "text": "Water drunk in a row is still added; only mistakes are prevented."
+              }
+            ]
+          },
+          {
+            "title": "An app that installs right away and updates itself",
+            "results": [
+              {
+                "value": "v1.0.0\u00a0→\u00a0v1.0.1",
+                "label": "Auto-update install verified"
+              }
+            ],
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "First launch needed a settings change, and new versions were installed by hand."
+              },
+              {
+                "label": "Improvement",
+                "text": "Applied app signing and Apple notarization, and GitHub Actions auto-releases only files that pass the checks."
+              },
+              {
+                "label": "Result",
+                "text": "Installs without changing settings, and new versions apply automatically."
+              }
+            ]
+          }
+        ]
+      },
+      "ai": {
+        "title": "Camera recognition improvements and AI use",
+        "lead": "I implemented it with AI and verified it myself with the real app and camera.",
+        "steps": ["What I decided", "Done with AI", "What I verified"],
+        "how": [
+          {
+            "title": "Problem definition",
+            "desc": "Feature specs and done criteria"
+          },
+          {
+            "title": "Implementation",
+            "desc": "Cause investigation and code review"
+          },
+          {
+            "title": "Behavior check",
+            "desc": "With the real app and camera"
+          }
+        ],
+        "casesTitle": "3 improvement and verification cases",
+        "cases": [
+          {
+            "title": "Separating camera analysis to end stutter",
+            "results": [
+              {
+                "value": "31.2\u00a0→\u00a00.4%",
+                "label": "Dropped frames (120Hz · fake input)"
+              },
+              {
+                "value": "60\u00a0→\u00a00",
+                "label": "Tasks over 50ms (15s sample)"
+              }
+            ],
+            "note": "Measured on a 120Hz display with fake camera input; three runs after the fix gave 0.3–0.4%. Battery use and long uptime are not measured yet.",
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "With the camera on, cup, face and pose analysis blocked the UI thread about 91ms each time, and the dashboard hitched every 0.25s."
+              },
+              {
+                "label": "Improvement",
+                "text": "Moved analysis to a Web Worker and send the next frame only after the previous one finishes."
+              },
+              {
+                "label": "Result",
+                "text": "Tasks over 50ms went from 60 to 0 in 15 seconds."
+              }
+            ]
+          },
+          {
+            "title": "Preventing false logs by reproducing an empty hand",
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Just raising an empty hand to the mouth logged a sip: the empty hand was read as a cup with 30% confidence."
+              },
+              {
+                "label": "What I did",
+                "text": "Reproduced it and found that the zoomed re-search accepted low confidence too."
+              },
+              {
+                "label": "Result",
+                "text": "Raised the threshold so only 30% or higher on the normal frame and 50% or higher when zoomed counts as a cup."
+              }
+            ]
+          },
+          {
+            "title": "Choosing recognition accuracy after using it myself",
+            "steps": [
+              {
+                "label": "Problem",
+                "text": "Stretching the idle analysis interval to 1s to save CPU made recognition worse."
+              },
+              {
+                "label": "What I did",
+                "text": "Using it myself, I confirmed it missed the moment of picking up the cup."
+              },
+              {
+                "label": "Result",
+                "text": "Restored the 0.25s interval and kept the Web Worker separation."
+              }
+            ]
+          }
+        ]
+      },
       "screens": [
         {
           "title": "A small pot on screen",
@@ -490,63 +1410,8 @@
           "title": "History",
           "desc": "The last 7 days and the stages the pot has grown through."
         }
-      ],
-      "screensNote": "Screens show sample records.",
-      "arch": {
-        "note": "Video never leaves the device; only the result is recorded.",
-        "alt": "한잔해 architecture diagram, labelled in Korean. On the user's Mac, the React renderer (dashboard, garden widget) works with a MediaPipe Web Worker (camera analysis) and talks to Electron Main (record checks, windows) through Preload IPC. Electron Main uses SQLite and macOS APIs, and checks GitHub Releases for new versions to download. GitHub Actions signs, notarizes and publishes releases; a Next.js landing page on Vercel links the latest DMG."
-      },
-      "troublesTitle": "Improvements after use",
-      "troubles": [
-        {
-          "title": "Screen stutters with the camera on",
-          "results": [
-            {
-              "value": "31.2\u00a0→\u00a00.4%",
-              "label": "Dropped frames"
-            },
-            {
-              "value": "60\u00a0→\u00a00",
-              "label": "Tasks over 50ms in 15s"
-            }
-          ],
-          "problem": "The dashboard hitched every 0.25 seconds.",
-          "cause": "Cup, face and pose analysis ran on the UI thread, blocking about 91ms each time.",
-          "fix": "Moved analysis to a Web Worker and send the next frame only after the previous one finishes.",
-          "note": "Measured on a 120Hz display with fake camera input; three runs after the fix gave 0.3–0.4%. Battery use and long uptime are not measured yet."
-        },
-        {
-          "title": "Pot disappearing in full screen",
-          "results": [
-            {
-              "value": "Always visible",
-              "label": "Confirmed in real full screen"
-            }
-          ],
-          "problem": "Even with 'always on top', the pot vanished when another app went full screen.",
-          "fix": "Changed to a macOS panel window shown on all spaces, ordered above apps and below the Dock."
-        }
-      ],
-      "highlights": [
-        {
-          "value": "31.2 → 0.4%",
-          "label": "Dropped frames (120Hz, fake camera input)"
-        },
-        {
-          "value": "60 → 0",
-          "label": "Tasks over 50ms (15s sample)"
-        },
-        {
-          "value": "v1.0.0 → v1.0.1",
-          "label": "Auto-update verified on signed, notarized builds"
-        },
-        {
-          "value": "Solo",
-          "label": "Planning · Architecture · UI · Electron · Release"
-        }
       ]
-    },
-    "aiSteps": ["Design", "Build · Review", "Device testing"]
+    }
   },
   "Experience": {
     "title": "Experience",
@@ -605,6 +1470,10 @@
       "fix": {
         "period": "2026.10",
         "label": "ICT Expo FIX exhibition\u00a0· CapTeam"
+      },
+      "ieumConference": {
+        "period": "2026.10",
+        "label": "Speaker, Ieum School Tech Conference"
       }
     }
   },
