@@ -1,0 +1,84 @@
+.button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #101114;
+  border-radius: 50%;
+  background: #101114;
+  color: #ffffff;
+  transition:
+    color 0.45s var(--ease-out),
+    border-color 0.45s var(--ease-out);
+}
+
+:global([data-theme="dark"]) .button {
+  border-color: #f2f3f5;
+  background: #f2f3f5;
+  color: #101114;
+}
+
+@media (min-width: 1024px) {
+  .button {
+    top: 28px;
+    right: 28px;
+  }
+}
+
+/* HoverButton 과 같이 마우스가 들어온 지점(--x, --y)에서 원이 퍼진다. */
+.button::before {
+  content: "";
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 50%);
+  z-index: -1;
+  width: 260%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.6s var(--ease-out);
+}
+
+:global([data-theme="dark"]) .button::before {
+  background: #101114;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    border-color: rgb(16 17 20 / 0.22);
+    color: #101114;
+  }
+
+  :global([data-theme="dark"]) .button:hover {
+    border-color: rgb(255 255 255 / 0.24);
+    color: #ffffff;
+  }
+
+  .button:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* 전역 :focus-visible 의 4px 모서리가 원을 깨지 않게 다시 적는다. */
+.button:focus-visible {
+  border-color: rgb(16 17 20 / 0.22);
+  border-radius: 50%;
+  color: #101114;
+}
+
+:global([data-theme="dark"]) .button:focus-visible {
+  border-color: rgb(255 255 255 / 0.24);
+  border-radius: 50%;
+  color: #ffffff;
+}
+
+.button:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1);
+}

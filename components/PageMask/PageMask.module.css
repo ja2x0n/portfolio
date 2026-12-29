@@ -1,27 +1,168 @@
 /*
- * 페이지가 바뀌는 동안 배경색이 화면을 덮는다.
- * 덮는 동안에는 뒤쪽을 누를 수 없어야 한다.
+ * 상세의 뒤 바탕과 패널. 상세 화면과 전환 덮개가 같은 값을 써야
+ * 라우트가 바뀌는 순간이 보이지 않는다.
  */
-.mask {
+.backdrop {
   position: fixed;
   inset: 0;
-  z-index: 200;
-  background: var(--background);
-  opacity: 0;
+  background: #000000;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.surface {
+  background: #ffffff;
+}
+
+:global([data-theme="dark"]) .surface {
+  background: #14161b;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.panelFrame {
+  --panel-y: 12px;
+  position: fixed;
+  inset: 12px 14px;
+  border-radius: 16px;
+}
+
+/* 터치의 가로 끌기를 브라우저 팬이 가져가지 않게 한다. */
+.panelFrame [data-panel-content] {
+  touch-action: pan-y pinch-zoom;
+}
+
+/* 양옆에 살짝 보이는 카드. 좁은 화면에는 두지 않는다. */
+.peekFrame {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .panelFrame {
+    --panel-y: 16px;
+    inset: 16px 40px;
+    border-radius: 18px;
+  }
+
+  .peekFrame {
+    display: block;
+    position: fixed;
+    top: clamp(72px, 9.5vh, 100px);
+    right: 80px;
+    bottom: clamp(72px, 9.5vh, 100px);
+    left: 80px;
+    border-radius: 18px;
+  }
+
+  .peekLeft {
+    transform: translate3d(calc(-100% - 60px), 0, 0);
+  }
+
+  .peekRight {
+    transform: translate3d(calc(100% + 60px), 0, 0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .panelFrame {
+    --panel-y: 20px;
+    inset: 20px 50px;
+    border-radius: 20px;
+  }
+
+  .peekFrame {
+    right: 100px;
+    left: 100px;
+    border-radius: 20px;
+  }
+
+  .peekLeft {
+    transform: translate3d(calc(-100% - 75px), 0, 0);
+  }
+
+  .peekRight {
+    transform: translate3d(calc(100% + 75px), 0, 0);
+  }
+}
+
+/* 패널 사각형을 홈에서도 잴 수 있게 두는 자 */
+.probe {
+  visibility: hidden;
   pointer-events: none;
 }
 
-.mask[data-state="covering"],
-.mask[data-state="covered"] {
-  opacity: 1;
-  pointer-events: auto;
+.root:not([data-on]) {
+  display: none;
 }
 
-.mask[data-state="covering"] {
-  transition: opacity 0.32s ease-out;
+/* 헤더(50)까지 덮는다. 상세에는 헤더가 없다. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
 }
 
-.mask[data-state="opening"] {
+/* 전체 화면 크기라 움직임이 올리기 전에는 보이지 않아야 한다. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   opacity: 0;
-  transition: opacity 0.42s ease-in;
+}
+
+.morphSheet,
+.peekMorph {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.morphSheet {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.peekMorph {
+  border-radius: 18px;
+}
+
+@media (min-width: 768px) {
+  .morphSheet {
+    border-radius: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .morphSheet,
+  .peekMorph {
+    border-radius: 20px;
+  }
+}
+
+.peekSurface {
+  background: #ffffff;
+}
+
+:global([data-theme="dark"]) .peekSurface {
+  background: #2a2d35;
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  object-fit: cover;
+  opacity: 0;
+  transform-origin: 0 0;
+}
+
+.blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
 }
