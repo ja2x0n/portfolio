@@ -2,7 +2,6 @@ import { ArrowUp, Mail } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { FaLinkedinIn } from "react-icons/fa6";
 import { SiGithub, SiInstagram, SiTistory, SiVelog } from "react-icons/si";
-import backdrop from "@/components/HeroBackdrop/HeroBackdrop.module.css";
 import { channels, email } from "@/content/links";
 import { Link } from "@/i18n/navigation";
 import styles from "./Footer.module.css";
@@ -28,7 +27,6 @@ export default async function Footer() {
 
   return (
     <footer className={styles.footer}>
-      <div className={backdrop.lines} aria-hidden="true" />
       <div className={styles.inner}>
         <div className={styles.top}>
           <div className={styles.intro}>
