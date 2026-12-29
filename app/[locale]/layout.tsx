@@ -55,15 +55,15 @@ const korean = localFont({
 
 /*
  * Pages 는 응답 헤더를 정할 수 없어 meta 로 둔다. 목적은 외부 출처를 막는 것
- * 하나다. unsafe-inline 은 next-themes 와 RSC 페이로드의 인라인 스크립트,
- * data: 는 히어로 배경의 SVG 때문이다. frame-ancestors 는 meta 에서 무시된다.
+ * 하나다. unsafe-inline 은 next-themes 와 RSC 페이로드의 인라인 스크립트
+ * 때문이다. frame-ancestors 는 meta 에서 무시된다.
  * dev 서버의 React 는 eval 을 쓰므로 빌드 결과에만 넣는다.
  */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self'",
   "font-src 'self'",
   "connect-src 'self'",
   "base-uri 'none'",
