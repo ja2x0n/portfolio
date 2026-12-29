@@ -1,7 +1,3 @@
-/*
- * 무엇을 만들었는지가 아니라 어떻게 일하는지를 말하는 자리.
- * 헤드라인 한 덩어리와 근거 세 칸으로 끝낸다.
- */
 .headline {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -12,121 +8,183 @@
   letter-spacing: var(--tracking-tight);
 }
 
-.accent {
-  color: var(--accent);
-}
-
-.list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-12);
+/* 두 줄 기술 원장. 왼쪽은 제목과 방식, 오른쪽은 지표와 측정 대상이다. */
+.ledger {
   margin: 0;
-  padding: var(--space-12) 0 0;
+  padding: 0;
   list-style: none;
+}
+
+.ledger > li {
+  --seq-from: -14px 0;
+  --seq-dur: 0.65s;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(6.5rem, auto);
+  column-gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+  padding: clamp(1.5rem, 2.4vw, 2.125rem) 0;
   border-top: 1px solid var(--border);
-  counter-reset: value;
+  color: inherit;
+  text-decoration: none;
 }
 
-/* 열 사이를 세로선으로 나눈다. 맨 왼쪽 칸에는 선이 없다. */
-.item {
-  counter-increment: value;
-  padding-left: var(--space-12);
-  border-left: 1px solid var(--border);
+.ledger li:last-child .entry {
+  border-bottom: 1px solid var(--border);
 }
 
-.item:first-child {
-  padding-left: 0;
-  border-left: 0;
+.entry > span {
+  transition: opacity 0.3s var(--ease-out);
 }
 
-.item::before {
-  content: counter(value, decimal-leading-zero);
-  display: block;
-  margin-bottom: var(--space-8);
-  color: var(--accent);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
+.text,
+.metric {
+  display: grid;
+  grid-template-rows: 2.25rem 1.5rem;
+  row-gap: var(--space-1);
+  align-items: baseline;
+  min-width: 0;
 }
 
 .title {
-  margin: 0 0 var(--space-4);
   font-size: var(--text-xl);
   font-weight: 700;
+  line-height: 2.25rem;
   letter-spacing: var(--tracking-snug);
 }
 
-/* 불릿 없이 한 덩어리로 읽는다. 강조는 색으로만 준다. */
-.body {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--text-md);
-  line-height: 1.75;
+.method {
+  color: color-mix(in srgb, var(--foreground) 82%, var(--background));
+  font-size: var(--text-base);
+  line-height: 1.5rem;
 }
 
-.body b {
-  color: var(--accent);
+.metric {
+  justify-items: end;
+  text-align: right;
+}
+
+.value {
+  font-size: clamp(1.625rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.value > span {
+  display: inline-block;
+}
+
+.from {
+  color: var(--muted);
+  font-size: 0.62em;
   font-weight: 600;
 }
 
-/*
- * 화면에 들어오면 차례로 떠오른다. animation 은 페이지가 뜨자마자 재생되어
- * 스크롤해서 도착했을 때는 이미 끝나 있으므로 transition 으로 둔다.
- */
-.item {
-  opacity: 0;
-  translate: 0 14px;
-  transition:
-    opacity 0.5s ease,
-    translate 0.65s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms);
+.entry[data-kind="text"] .value {
+  font-size: var(--text-lg);
 }
 
-[data-shown="true"] .item {
-  opacity: 1;
-  translate: none;
+.entry[data-kind="text"] .value > span {
+  display: inline-block;
 }
 
-/* 3열이 남아 있지만 칸이 좁아지는 폭. 간격과 글자를 한 단계 줄인다. */
-@media (max-width: 1199px) {
-  .list {
-    gap: var(--space-8);
+.from {
+  font-size: 0.8em;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.go {
+  justify-self: end;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .ledger:has(li:not([data-seq]) > .entry:is(:hover, :focus-visible))
+    li:not([data-seq]):not(:has(.entry:is(:hover, :focus-visible)))
+    .entry
+    > span {
+    opacity: 0.45;
   }
 
-  .item {
-    padding-left: var(--space-8);
-  }
-
-  .body {
-    font-size: var(--text-base);
+  li:not([data-seq]) > .entry:is(:hover, :focus-visible) .go {
+    text-decoration-thickness: 2px;
   }
 }
 
-/* 좁은 화면: 세로로 쌓고 칸을 나누던 선을 가로로 돌린다. */
+/* 네 행이 함께 보이는 넓은 화면에서만 위에서부터 이어지게 한다. */
+@media (min-width: 1024px) {
+  .ledger > li:nth-child(2) {
+    --seq-delay: 220ms;
+  }
+
+  .ledger > li:nth-child(3) {
+    --seq-delay: 440ms;
+  }
+
+  .ledger > li:nth-child(4) {
+    --seq-delay: 660ms;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* 자세히 링크는 지표 옆이 아니라 왼쪽 글 아래에 붙인다. */
+  .entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-3);
+  }
+
+  .go {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
+}
+
 @media (max-width: 767px) {
-  .list {
+  .entry {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-8);
   }
 
-  .item {
-    padding-left: 0;
-    padding-top: var(--space-8);
-    border-left: 0;
-    border-top: 1px solid var(--border);
+  .text,
+  .metric {
+    grid-template-rows: auto auto;
+    row-gap: 2px;
   }
 
-  .item:first-child {
-    padding-top: 0;
-    border-top: 0;
+  .title {
+    font-size: clamp(1rem, 4.9vw, 1.25rem);
+    line-height: 1.5;
   }
 
-  .item::before {
-    margin-bottom: var(--space-4);
+  .method {
+    font-size: clamp(0.8125rem, 3.7vw, 1rem);
+    line-height: 1.6;
   }
-}
 
-ul.body {
-  padding-left: 1.2em;
-  list-style: disc;
+  .metric {
+    justify-items: start;
+    text-align: left;
+  }
+
+  .meta {
+    white-space: normal;
+  }
+
+  .go {
+    grid-area: auto;
+  }
 }

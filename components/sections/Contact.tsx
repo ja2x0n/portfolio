@@ -31,8 +31,8 @@ export default async function Contact() {
       </div>
 
       <ul className={styles.channels}>
-        {channels.map((channel, i) => (
-          <li key={channel.id} style={{ "--i": i } as React.CSSProperties}>
+        {channels.map((channel) => (
+          <li key={channel.id}>
             <HoverButton
               href={channel.href}
               variant="secondary"

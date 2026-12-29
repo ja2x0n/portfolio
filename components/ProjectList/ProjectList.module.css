@@ -1,123 +1,199 @@
+/* 여백 안쪽 교차. 커버는 네 변이 모두 보인다. 좌우 여백과 제목은 Section 이 맡는다. */
 .list {
   display: grid;
-  gap: var(--space-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  row-gap: clamp(6rem, 11vw, 10rem);
 }
 
 .row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: center;
-  color: var(--foreground);
-  text-decoration: none;
-}
-
-/* 좌우를 번갈아 두어 세 프로젝트가 한 목록처럼 뭉개지지 않게 한다. */
-@media (min-width: 768px) {
-  .list > li:nth-child(even) .row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  }
-
-  .list > li:nth-child(even) .cover {
-    order: 1;
-  }
-}
-
-.cover {
   position: relative;
-  aspect-ratio: 16 / 10;
+  display: grid;
+  grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+  column-gap: clamp(2.5rem, 5vw, 5.5rem);
+  align-items: center;
+}
+
+.row p,
+.row dl,
+.row dd {
+  margin: 0;
+}
+
+/* 낮은 화면에서는 높이가 아니라 폭을 줄여야 16:9 가 유지된다. */
+.visual {
+  position: relative;
+  width: min(100%, calc(58svh * 16 / 9));
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 14px;
 }
 
-.cover img {
+.visual img {
   object-fit: cover;
   transition: scale 0.8s var(--ease-out);
 }
 
-.body {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
+.row:nth-of-type(even) {
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
 }
 
-.body p {
-  margin: 0;
+.row:nth-of-type(even) > .visual {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+
+.row:nth-of-type(even) > :last-child {
+  grid-area: 1 / 1;
+}
+
+.number {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .name {
-  margin: 0;
-  color: var(--accent);
-  font-size: var(--text-2xl);
-  font-weight: 700;
+  margin-top: var(--space-2);
+  font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+  line-height: 1.1;
   letter-spacing: var(--tracking-tight);
+  transition: color 0.35s var(--ease-out);
 }
 
-.summary {
+.row .summary {
+  max-width: 30ch;
+  margin-top: var(--space-4);
   font-size: var(--text-lg);
   line-height: 1.6;
 }
 
-.stack {
-  text-wrap: balance;
+.row .fact {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
 }
 
-.stack,
-.period {
+.fact > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.fact dt {
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
+/* 768px 에서 "2026年"만 한 줄에 남지 않게 전각 여백을 좁힌다. */
+:global(:lang(ja)) .fact dt {
+  font-feature-settings: "palt";
+}
+
+.fact dd {
+  font-size: clamp(1.75rem, 2.4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.before {
+  color: var(--muted);
+  font-size: 0.62em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.row .role {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* 이 링크와 그 조상(.row 앞까지)에 position, transform 을 두면 ::after 가 줄 전체를 덮지 못한다. */
 .go {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   min-height: 44px;
-  color: var(--accent);
-  font-weight: 600;
+  margin-top: var(--space-4);
+  color: inherit;
+  font-size: var(--text-base);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
-.arrow {
-  transition: translate 0.4s var(--ease-out);
+.goText {
+  transition: translate 0.35s var(--ease-out);
 }
 
-.row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
-}
-
-/* 호버와 키보드 포커스: 겹친 화면이 벌어진다. */
-.row:focus-visible .arrow {
-  translate: 4px 0;
-}
-
-.row:focus-visible .cover img {
-  scale: 1.03;
+.go::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 
 @media (hover: hover) {
-  .row:hover .arrow {
-    translate: 4px 0;
+  .row:hover .visual img {
+    scale: 1.02;
   }
 
-  .row:hover .cover img {
-    scale: 1.03;
+  .row:hover .name {
+    color: var(--accent);
+  }
+
+  .row:hover .goText {
+    translate: 6px 0;
   }
 }
 
+.row:has(.go:focus-visible) .name {
+  color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cover img {
-    transition: none;
+  .row:hover .visual img {
+    scale: none;
+  }
+
+  .row:hover .goText {
+    translate: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .list {
+    row-gap: var(--space-20);
+  }
+
+  .row,
+  .row:nth-of-type(even) {
+    column-gap: var(--space-8);
   }
 }
 
 @media (max-width: 767px) {
-  .row {
+  .list {
+    row-gap: var(--space-16);
+  }
+
+  .row,
+  .row:nth-of-type(even) {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+  }
+
+  .row > .visual,
+  .row:nth-of-type(even) > .visual,
+  .row > :last-child,
+  .row:nth-of-type(even) > :last-child {
+    grid-area: auto;
+    justify-self: stretch;
+  }
+
+  .row > .visual {
+    width: 100%;
+  }
+
+  .row > :last-child {
+    padding-top: var(--space-6);
   }
 }

@@ -1,0 +1,128 @@
+/* 한 칸에 히어로와 About 을 겹친다. 아래 여유(--runway)만큼은 화면이 움직이지 않는다. */
+.stage {
+  --runway: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero,
+.aboutColumn {
+  grid-area: 1 / 1;
+}
+
+/* 맨 위에서 멈추는 자리 */
+.stage::before {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  height: 1px;
+  scroll-snap-align: start;
+}
+
+.hero {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+
+.aboutColumn {
+  position: relative;
+  pointer-events: none;
+}
+
+/* sticky 는 안쪽 여백까지 움직이지 못하므로 여유를 빈 블록으로 둔다. */
+.aboutColumn::after {
+  content: "";
+  display: block;
+  height: var(--runway);
+}
+
+.anchor {
+  position: absolute;
+  inset: var(--runway) 0 0;
+}
+
+/* 손가락으로 세게 밀어도 멈추는 자리. 스냅은 HeroScrollStage.tsx 가 잠깐 켠다. */
+.anchor::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* 멈춤 자리가 멀어 가까운 쪽에 붙이면 조금 끈 손가락이 되돌아온다. 바뀐 쪽에만 둔다. */
+.stage[data-phase="about"]::before,
+.stage[data-phase="hero"] .anchor::before {
+  scroll-snap-align: none;
+}
+
+.about {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-height: 100svh;
+  /* 시작 높이는 화면 높이로만 정한다. 문구 길이와 줄 높이가 달라도 세 언어가 같은 자리에서 시작한다. */
+  padding-top: calc(var(--header-height) + max(3rem, 46svh - 10.5rem));
+  isolation: isolate;
+  pointer-events: auto;
+  transition: opacity 0.9s var(--ease-out) 0.45s;
+}
+
+/*
+ * 숨어 있는 동안 화면 아래로 비켜 둔다. 히어로의 포인터를 막지 않고,
+ * 안쪽의 등장 효과와 숫자 세기도 보이는 순간에 시작한다.
+ */
+.stage[data-phase="hero"] .about {
+  translate: 0 100svh;
+  opacity: 0;
+  transition:
+    opacity 0.35s ease,
+    translate 0s 0.35s;
+}
+
+.about > section {
+  padding-block: 0 5svh;
+}
+
+@media (max-width: 767px) {
+  .about {
+    padding-top: calc(var(--header-height) + max(2.5rem, 46svh - 14rem));
+  }
+}
+
+.hero :global([data-hero-content]) {
+  transition: opacity 0.6s var(--ease-out) 0.12s;
+}
+
+.stage[data-phase="about"] .hero :global([data-hero-content]) {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* HeroScrollStage.tsx 의 FLOW 와 같은 조건 */
+@media (prefers-reduced-motion: reduce),
+  (max-width: 1023px) and (max-height: 599px) {
+  .stage {
+    --runway: 0px;
+    display: block;
+  }
+
+  .hero,
+  .about {
+    position: relative;
+  }
+
+  .anchor::before {
+    scroll-snap-align: none;
+  }
+
+  .stage[data-phase="hero"] .about {
+    translate: none;
+    opacity: 1;
+  }
+}

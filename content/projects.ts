@@ -38,7 +38,7 @@ export const projects: Project[] = [
       { label: "AI 2", mine: false },
     ],
     stack: ["React", "TypeScript", "Electron", "Next.js", "Tailwind CSS"],
-    image: `${basePath}/images/projects/focuson/cover.webp`,
+    image: `${basePath}/images/projects/focuson/thumb.webp`,
     screens: shots("focuson", [
       [1600, 1000],
       [1280, 800],
@@ -73,7 +73,7 @@ export const projects: Project[] = [
       "Figma",
       "Claude Code",
     ],
-    image: `${basePath}/images/projects/capteam.png`,
+    image: `${basePath}/images/projects/capteam/thumb.webp`,
     screens: shots("capteam", Array(6).fill([2000, 1095])),
     links: [
       { label: "GitHub", href: "https://github.com/ja2x0n/CapTeam-Frontend" },
@@ -92,7 +92,7 @@ export const projects: Project[] = [
       "MediaPipe",
       "Next.js",
     ],
-    image: `${basePath}/images/projects/hanzanhae/cover.webp`,
+    image: `${basePath}/images/projects/hanzanhae/thumb.webp`,
     screens: shots("hanzanhae", [
       [663, 760],
       [663, 760],

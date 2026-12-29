@@ -62,7 +62,7 @@ AI는 Issue, 브랜치, 구현, 검증, PR까지 수행한다.
 - **배포:** `https://ja2x0n.github.io/portfolio/` (GitHub Pages). `main` push 시 `.github/workflows/deploy.yml`이 정적 export(`out/`)를 배포한다. 서버가 없어 `proxy.ts`·`headers`·이미지 최적화를 쓰지 않는다. `public/` 파일 경로에는 `content/site.ts`의 `basePath`를 붙인다. 루트의 언어 분기는 `public/index.html`이 한다.
 - **폴더:** `app/[locale]/`, `components/`(`Header/`, `Section/`, `sections/`), `content/`, `messages/`, `i18n/`(`routing.ts`, `request.ts`, `navigation.ts`), `styles/`, `fonts/`, `public/`.
 - **내부 링크:** 언어를 유지해야 하므로 `next/link` 대신 `@/i18n/navigation`의 `Link`를 쓴다.
-- **프로필 사진(확정):** About에 증명사진을 넣는다. 파일은 `public/images/profile.*`에 두고 `next/image`로 표시한다. 대체 텍스트는 `messages/*.json`에 언어별로 쓴다. 사진 파일은 사용자가 제공한다. 없으면 만들거나 임의 이미지로 대체하지 않는다.
+- **About 프로필 사진(v2 변경 확정):** About 섹션에서는 프로필 사진을 제외한다(제목 2줄 + 보조 1문장 + 3열 스펙 행 구성). `public/images/profile-photo.jpg`는 `design/` Before 비교 시안 참조용으로만 보류한다.
 - **콘텐츠 분리:** UI 문구는 `messages/*.json`, 프로젝트·경력·기술 데이터는 `content/*.ts`.
 - **명령어:** `npm run dev`, `lint`, `typecheck`, `build`, `format`. 이 목록에 없는 명령은 실행하기 전에 `package.json`에서 확인한다.
 

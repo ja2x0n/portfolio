@@ -5,20 +5,27 @@ import { projects } from "@/content/projects";
 
 export default async function Projects() {
   const t = await getTranslations("Projects");
+  const d = await getTranslations("ProjectDetail");
 
-  // 번역은 서버에서 끝내고, 목록에는 화면에 그릴 문자열만 넘긴다.
-  const items = projects.map((p) => ({
-    slug: p.slug,
-    name: p.name,
-    period: p.period,
-    stack: [...p.stack],
-    image: p.image,
-    summary: t(`items.${p.slug}.summary`),
-  }));
+  const items = projects.map((p) => {
+    const [highlight] = d.raw(`${p.slug}.highlights`) as {
+      value: string;
+      label: string;
+    }[];
+    return {
+      slug: p.slug,
+      name: p.name,
+      image: p.image,
+      summary: t(`items.${p.slug}.summary`),
+      role: t(`items.${p.slug}.role`),
+      highlight,
+    };
+  });
 
   return (
-    <Section id="projects" title={t("title")}>
-      <ProjectList items={items} labels={{ viewDetail: t("viewDetail") }} />
+    // 등장 효과는 줄마다 글에만 건다. 커버가 움직이면 PageMask 가 돌아올 자리를 잘못 잰다.
+    <Section id="projects" title={t("title")} reveal={false}>
+      <ProjectList items={items} viewDetail={t("viewDetail")} />
     </Section>
   );
 }
