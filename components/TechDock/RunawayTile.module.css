@@ -1,0 +1,117 @@
+/* 정지 슬롯. 자석 확대의 기준이라 transform 을 걸지 않는다. */
+.slot {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 5.25rem;
+  height: 5.25rem;
+}
+
+/* 순백 카드 표면. */
+.plate {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(16 17 20 / 0.12);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(16 17 20 / 0.05),
+    0 4px 12px rgb(16 17 20 / 0.04);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-origin: center bottom;
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+  appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:global([data-theme="dark"]) .plate {
+  border-color: rgb(230 231 234 / 0.92);
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 6px 16px rgb(0 0 0 / 0.32);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* 도망 중인 타일의 빈자리. 자리는 그대로 두고, 바로 재도 되게 전환을 끈다. */
+.plate[data-escaped] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+/* 전역 포커스 스타일의 4px 모서리가 타일을 각지게 만들지 않게 한다. */
+.plate:focus-visible {
+  border-radius: 24px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* 도망가는 동안만 body 에 붙는 화면 크기의 길. 고정 헤더(50) 아래에 둔다. */
+.track {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* 위치·크기·기울기는 RunawayTile.tsx 가 프레임마다 넣는다. */
+.runner {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.runner > .plate {
+  width: 100%;
+  height: 100%;
+  transition: none;
+  cursor: default;
+}
+
+.limbs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--foreground);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sweat {
+  fill: var(--accent);
+  stroke: none;
+}
+
+@media (min-width: 640px) {
+  .slot {
+    /* 칸보다 커지면 타일이 본문 폭 밖으로 나간다. */
+    width: min(100%, clamp(5.5rem, 9.5vw, 7.25rem));
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .logo {
+    width: clamp(48px, 5.8vw, 72px);
+    height: clamp(48px, 5.8vw, 72px);
+  }
+}
