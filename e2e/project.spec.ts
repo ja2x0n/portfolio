@@ -159,7 +159,17 @@ test("목록 썸네일 슬라이더는 1번에서 왼쪽 버튼이 없고 마지
   await expect(page).toHaveURL(/\/ko\/(#.*)?$/);
 
   // 썸네일 1장 + UI 6장. 남은 5번을 넘기고 한 번 더 누르면 처음으로 돌아온다.
-  for (let i = 0; i < 6; i++) await next.click();
+  for (let i = 0; i < 5; i++) await next.click();
+  await expect(card).toHaveAttribute("data-slide-index", "6");
+  // 되감지 않고 첫 장이 마지막 장의 바로 오른쪽에 이어져 있어야 한다.
+  const slides = card.locator("[aria-hidden]:has(> img)");
+  const [first, last] = await Promise.all([
+    slides.first().boundingBox(),
+    slides.last().boundingBox(),
+  ]);
+  expect(first!.x - last!.x).toBeCloseTo(last!.width, 0);
+
+  await next.click();
   await expect(card).toHaveAttribute("data-slide-index", "0");
   await expect(prev).toHaveCount(0);
 

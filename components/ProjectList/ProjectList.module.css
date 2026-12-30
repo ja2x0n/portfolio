@@ -60,48 +60,58 @@
   object-fit: contain;
 }
 
-/* .visual 에는 z-index 를 주지 않는다. 주면 버튼이 .go::after 아래에 갇힌다. */
+/* .visual 에는 z-index 를 주지 않는다. 주면 버튼이 .go::after 아래에 갇힌다. 누르는 자리는 44px, 보이는 원은 32px 이다. */
 .slideButton {
   position: absolute;
-  top: 50%;
+  bottom: 4px;
   z-index: 2;
-  isolation: isolate;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.slideIcon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   overflow: hidden;
   border: 1px solid var(--glass-border);
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.86);
+  background: rgb(232 233 237 / 0.88);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-rim);
-  color: #101114;
-  cursor: pointer;
-  translate: 0 -50%;
+  color: #55595f;
   transition:
     color 0.45s var(--ease-out),
     border-color 0.45s var(--ease-out);
 }
 
 .slideButton[data-slide-control="prev"] {
-  left: 12px;
+  left: 4px;
 }
 
 .slideButton[data-slide-control="next"] {
-  right: 12px;
+  right: 4px;
 }
 
-:global([data-theme="dark"]) .slideButton {
-  border-color: rgb(255 255 255 / 0.24);
-  background: rgb(20 22 27 / 0.82);
-  color: #f2f3f5;
+:global([data-theme="dark"]) .slideIcon {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(52 55 61 / 0.86);
+  color: #c9ccd2;
 }
 
 /* HoverButton 과 같이 마우스가 들어온 지점(--x, --y)에서 원이 퍼진다. */
-.slideButton::before {
+.slideIcon::before {
   content: "";
   position: absolute;
   top: var(--y, 50%);
@@ -117,12 +127,15 @@
 
 /* 다크 기본 규칙보다 우선해야 하므로 .visual 을 앞에 붙인다. */
 .visual .slideButton:focus-visible {
-  border-color: var(--foreground);
   border-radius: 50%;
+}
+
+.visual .slideButton:focus-visible .slideIcon {
+  border-color: var(--foreground);
   color: var(--background);
 }
 
-.slideButton:focus-visible::before {
+.slideButton:focus-visible .slideIcon::before {
   transform: translate(-50%, -50%) scale(1);
 }
 
@@ -230,12 +243,12 @@
     scale: 1.02;
   }
 
-  .visual .slideButton:hover {
+  .visual .slideButton:hover .slideIcon {
     border-color: var(--foreground);
     color: var(--background);
   }
 
-  .slideButton:hover::before {
+  .slideButton:hover .slideIcon::before {
     transform: translate(-50%, -50%) scale(1);
   }
 
@@ -258,8 +271,8 @@
   }
 
   .track,
-  .slideButton,
-  .slideButton::before {
+  .slideIcon,
+  .slideIcon::before {
     transition: none;
   }
 

@@ -30,17 +30,23 @@ export default function ProjectThumbSlider({
   prevLabel,
   nextLabel,
 }: Props) {
-  const [index, setIndex] = useState(0);
+  // 끝에서 되감지 않게 위치는 계속 늘리고, 보이는 장은 나머지로 구한다.
+  const [position, setPosition] = useState(0);
+  const count = slides.length;
+  const index = position % count;
   const nextRef = useRef<HTMLButtonElement>(null);
 
   const move = (e: React.MouseEvent, step: number) => {
     e.preventDefault();
     e.stopPropagation();
-    const to = (index + step + slides.length) % slides.length;
     // 0번에서는 prev 가 사라지므로 키보드 포커스를 next 로 넘긴다.
-    if (to === 0 && step < 0 && document.activeElement === e.currentTarget)
+    if (
+      index + step === 0 &&
+      step < 0 &&
+      document.activeElement === e.currentTarget
+    )
       nextRef.current?.focus();
-    setIndex(to);
+    setPosition(position + step);
   };
 
   return (
@@ -51,12 +57,16 @@ export default function ProjectThumbSlider({
     >
       <div
         className={styles.track}
-        style={{ transform: `translateX(-${index * 100}%)` }}
+        style={{ transform: `translateX(-${position * 100}%)` }}
       >
         {slides.map((slide, i) => (
           <div
             key={slide.src}
             className={`${styles.slide} ${slide.portrait ? styles.portraitSlide : ""}`}
+            // 지금 위치에서 가까운 바퀴로 옮겨 마지막 장 오른쪽에 첫 장이 이어진다.
+            style={{
+              transform: `translateX(${Math.round((position - i) / count) * count * 100}%)`,
+            }}
             aria-hidden={i !== index}
           >
             {/* 원본 그대로 내보낸다. 글자가 든 화면은 다시 압축하면 흐려진다. */}
@@ -89,7 +99,9 @@ export default function ProjectThumbSlider({
           onPointerEnter={setPointerOrigin}
           onPointerLeave={setPointerOrigin}
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <span className={styles.slideIcon}>
+            <ArrowLeft size={14} aria-hidden="true" />
+          </span>
         </button>
       )}
       <button
@@ -102,7 +114,9 @@ export default function ProjectThumbSlider({
         onPointerEnter={setPointerOrigin}
         onPointerLeave={setPointerOrigin}
       >
-        <ArrowRight size={16} aria-hidden="true" />
+        <span className={styles.slideIcon}>
+          <ArrowRight size={14} aria-hidden="true" />
+        </span>
       </button>
     </div>
   );
