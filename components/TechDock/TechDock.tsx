@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
+import RunawayTile from "./RunawayTile";
 import styles from "./TechDock.module.css";
 
 type Item = { name: string; logo: string };
@@ -17,14 +17,19 @@ export default function TechDock({ items }: { items: readonly Item[] }) {
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
+  // 도망 중인 타일은 빈자리라 건드리지 않는다.
   const plates = () =>
-    list.current?.querySelectorAll<HTMLElement>(`.${styles.plate}`) ?? [];
+    list.current?.querySelectorAll<HTMLElement>(
+      "[data-tile-plate]:not([data-escaped])",
+    ) ?? [];
 
   const magnify = () => {
     frame.current = 0;
     plates().forEach((plate) => {
-      // 항목(li)은 움직이지 않으므로 중심 좌표가 흔들리지 않는다.
-      const rect = plate.parentElement!.getBoundingClientRect();
+      // 칸은 움직이지 않으므로 중심 좌표가 흔들리지 않는다.
+      const rect = (
+        plate.closest("[data-tile-slot]") ?? plate.parentElement!
+      ).getBoundingClientRect();
       const d = pointerX.current - (rect.left + rect.width / 2);
       const k = Math.exp(-(d * d) / (2 * SIGMA * SIGMA));
       plate.style.transform = `translateY(${-10 * k}px) scale(${1 + 0.18 * k})`;
@@ -52,15 +57,7 @@ export default function TechDock({ items }: { items: readonly Item[] }) {
     >
       {items.map((item) => (
         <li key={item.name} className={styles.item}>
-          <span className={styles.plate}>
-            <Image
-              className={styles.logo}
-              src={item.logo}
-              alt=""
-              width={80}
-              height={80}
-            />
-          </span>
+          <RunawayTile name={item.name} logo={item.logo} />
           <span className={styles.name}>{item.name}</span>
         </li>
       ))}

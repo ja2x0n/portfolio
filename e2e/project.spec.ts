@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForHydration } from "./helpers";
 
 /**
  * 홈에서 프로젝트로 들어가고, 뒤로가기로 돌아온다. 그 사이 언어가 바뀌지 않는다.
@@ -137,4 +138,73 @@ test("상세를 내리면 섹션이 차례로 나타나고 모두 보이게 끝�
       { timeout: 100 },
     );
   }).toPass({ intervals: [100], timeout: 20_000 });
+});
+
+test("목록 썸네일 슬라이더는 1번에서 왼쪽 버튼이 없고 마지막에서 1번으로 순환한다", async ({
+  page,
+}) => {
+  await page.goto("ko/");
+  await waitForHydration(page);
+
+  const card = page.locator('[data-card-slug="focuson"]');
+  const prev = card.getByRole("button", { name: "이전 화면" });
+  const next = card.getByRole("button", { name: "다음 화면" });
+  await expect(card).toHaveAttribute("data-slide-index", "0");
+  await expect(prev).toHaveCount(0);
+  await expect(next).toHaveCount(1);
+
+  await next.click();
+  await expect(card).toHaveAttribute("data-slide-index", "1");
+  await expect(prev).toHaveCount(1);
+  await expect(page).toHaveURL(/\/ko\/(#.*)?$/);
+
+  // 썸네일 1장 + UI 6장. 남은 5번을 넘기고 한 번 더 누르면 처음으로 돌아온다.
+  for (let i = 0; i < 5; i++) await next.click();
+  await expect(card).toHaveAttribute("data-slide-index", "6");
+  // 되감지 않고 첫 장이 마지막 장의 바로 오른쪽에 이어져 있어야 한다.
+  const slides = card.locator("[aria-hidden]:has(> img)");
+  const [first, last] = await Promise.all([
+    slides.first().boundingBox(),
+    slides.last().boundingBox(),
+  ]);
+  expect(first!.x - last!.x).toBeCloseTo(last!.width, 0);
+
+  await next.click();
+  await expect(card).toHaveAttribute("data-slide-index", "0");
+  await expect(prev).toHaveCount(0);
+
+  await next.click();
+  await expect(card).toHaveAttribute("data-slide-index", "1");
+  await prev.click();
+  await expect(card).toHaveAttribute("data-slide-index", "0");
+});
+
+test("상세 페이지에 문제 매핑, 아키텍처 설계 이유, AI 사례 링크, 이음 컨퍼런스, Instagram 제거가 반영된다", async ({
+  page,
+}) => {
+  await page.goto("ko/");
+  await expect(
+    page.getByText("교내 이음 전공 컨퍼런스 연사 진행"),
+  ).toBeVisible();
+  await expect(
+    page.locator("footer").getByRole("link", { name: "Instagram" }),
+  ).toHaveCount(0);
+
+  const expected = {
+    focuson: [
+      "겪은 문제",
+      "이렇게 설계한 이유",
+      "PR #586",
+      "#641",
+      "#140",
+      "undici",
+    ],
+    capteam: ["FIX 2026 관람객 의견", "설문 전에 바로 바꾸는 계정"],
+    hanzanhae: ["2026.11 — 진행 중", "한 모금은 한 번만 기록", "빈손 동작"],
+  };
+  for (const [slug, texts] of Object.entries(expected)) {
+    await page.goto(`ko/projects/${slug}/`);
+    const content = page.locator("[data-panel-content]");
+    for (const text of texts) await expect(content).toContainText(text);
+  }
 });

@@ -1,7 +1,7 @@
 import { ArrowUp, Mail } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { FaLinkedinIn } from "react-icons/fa6";
-import { SiGithub, SiInstagram, SiTistory, SiVelog } from "react-icons/si";
+import { SiGithub, SiTistory, SiVelog } from "react-icons/si";
 import { channels, email } from "@/content/links";
 import { Link } from "@/i18n/navigation";
 import styles from "./Footer.module.css";
@@ -12,7 +12,6 @@ const icons: Record<string, React.ComponentType<{ size?: number }>> = {
   velog: SiVelog,
   tistory: SiTistory,
   linkedin: FaLinkedinIn,
-  instagram: SiInstagram,
 };
 
 const navIds = ["about", "projects", "contact"] as const;

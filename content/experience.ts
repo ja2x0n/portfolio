@@ -17,6 +17,7 @@ export const awardIds = [
 export const activityIds = [
   "softwave",
   "fix",
+  "ieumConference",
   "wine",
   "scholarship",
   "singapore",
