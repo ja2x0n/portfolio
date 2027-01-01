@@ -6,7 +6,8 @@ import styles from "./TechDock.module.css";
 
 type Item = { name: string; logo: string };
 
-const MAGNET = "(pointer: fine) and (prefers-reduced-motion: no-preference)";
+const MAGNET =
+  "(any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 /** 커서에서 이만큼(px) 떨어지면 효과가 약 60%로 준다. */
 const SIGMA = 135;
 

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 /** 마우스가 있고 모션을 줄이지 않을 때만 관성 스크롤을 켠다. */
-const QUERY = "(pointer: fine) and (prefers-reduced-motion: no-preference)";
+const QUERY = "(any-pointer: fine) and (prefers-reduced-motion: no-preference)";
 
 let lenis: Lenis | null = null;
 

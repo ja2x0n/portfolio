@@ -113,7 +113,7 @@
   text-underline-offset: 6px;
 }
 
-@media (hover: hover) {
+@media (any-hover: hover) {
   .ledger:has(li:not([data-seq]) > .entry:is(:hover, :focus-visible))
     li:not([data-seq]):not(:has(.entry:is(:hover, :focus-visible)))
     .entry

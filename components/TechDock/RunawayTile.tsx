@@ -24,7 +24,6 @@ export default function RunawayTile({ name, logo }: RunawayTileProps) {
   const run = () => {
     const node = plate.current;
     if (!node || from) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setFrom(node.getBoundingClientRect());
     // 커서로 커진 모양을 지워야 이후에 재는 자리가 원래 자리다.
     node.style.removeProperty("transform");

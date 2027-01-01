@@ -238,7 +238,7 @@
   content: "";
 }
 
-@media (hover: hover) {
+@media (any-hover: hover) {
   .row:hover:not(:has(.slideButton:hover)) .thumbImg {
     scale: 1.02;
   }
@@ -270,9 +270,7 @@
     scale: none;
   }
 
-  .track,
-  .slideIcon,
-  .slideIcon::before {
+  .track {
     transition: none;
   }
 

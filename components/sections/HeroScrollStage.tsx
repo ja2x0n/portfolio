@@ -6,7 +6,7 @@ import styles from "./HeroScrollStage.module.css";
 
 /** 겹치지 않고 위아래로 흘려보내는 환경. module.css 의 @media 와 같아야 한다. */
 const FLOW =
-  "(prefers-reduced-motion: reduce), (max-width: 1023px) and (max-height: 599px)";
+  "(prefers-reduced-motion: reduce), (max-width: 767px), (max-width: 1023px) and (max-height: 599px), (max-width: 1023px) and (pointer: coarse)";
 
 /** 맨 위나 멈춤 자리에서 화면 높이의 이만큼 벗어나면 바뀐다. */
 const SWAP_AT = 0.04;
@@ -31,25 +31,41 @@ function restTop() {
 }
 
 function subscribe(onChange: () => void) {
+  const media = window.matchMedia(FLOW);
   window.addEventListener("scroll", onChange, { passive: true });
   window.addEventListener("resize", onChange);
+  media.addEventListener("change", onChange);
   return () => {
     window.removeEventListener("scroll", onChange);
     window.removeEventListener("resize", onChange);
+    media.removeEventListener("change", onChange);
   };
 }
 
 let last = 0;
 let about = false;
+let wasFlow = false;
 
 /** 내려갈 때와 올라갈 때의 기준이 달라 경계에서 깜빡이지 않는다. */
 function swapped() {
   const y = window.scrollY;
   const slack = window.innerHeight * SWAP_AT;
+  if (window.matchMedia(FLOW).matches) {
+    wasFlow = true;
+    about = false;
+    last = y;
+    return false;
+  }
+  if (wasFlow) {
+    wasFlow = false;
+    about = y >= restTop() - slack;
+    last = y;
+    return about;
+  }
   if (y > last) about ||= y > slack;
   else if (y < last) about &&= y > restTop() - slack;
   last = y;
-  return about && !window.matchMedia(FLOW).matches;
+  return about;
 }
 
 /**
@@ -67,6 +83,7 @@ export default function HeroScrollStage({
 
   // 바뀌는 동안은 스크롤을 붙잡아 About 을 지나치지 않게 한다.
   useEffect(() => {
+    if (window.matchMedia(FLOW).matches) return;
     const y = window.scrollY;
     if (isAbout ? y < restTop() : y > 0) glideTo(isAbout ? "#about" : 0);
   }, [isAbout]);
@@ -76,6 +93,10 @@ export default function HeroScrollStage({
     let from = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      if (window.matchMedia(FLOW).matches) {
+        from = y;
+        return;
+      }
       if (y < from) {
         const edge = restTop() + window.innerHeight * CATCH_AT;
         if (from > edge && y <= edge) glideTo("#about");
@@ -86,10 +107,11 @@ export default function HeroScrollStage({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // 손가락 스크롤은 관성이 길어 About 을 지나친다. 히어로를 미는 동안만 스냅을 걸고
-  // 멈추면 푼다. 계속 걸어 두면 아래 섹션으로 내려갈 수 없다.
+  // 손가락 스크롤은 관성이 길어 About 을 지나친다. FLOW 가 아닌 환경에서
+  // 히어로를 미는 동안만 스냅을 걸고 멈추면 푼다. FLOW 에서는 아예 등록하지 않는다.
   useEffect(() => {
     const { style } = document.documentElement;
+    const media = window.matchMedia(FLOW);
     let quiet = 0;
     const release = () => {
       clearTimeout(quiet);
@@ -101,14 +123,26 @@ export default function HeroScrollStage({
       quiet = window.setTimeout(release, 200);
     };
     const onTouchMove = () => {
+      if (media.matches) {
+        release();
+        return;
+      }
       // 멈춤 자리부터는 걸지 않아야 아래 섹션으로 내려간다.
-      if (window.scrollY < restTop() - 1 && !window.matchMedia(FLOW).matches)
-        style.scrollSnapType = "y mandatory";
+      if (window.scrollY < restTop() - 1) style.scrollSnapType = "y mandatory";
       onScroll();
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    const sync = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchmove", onTouchMove);
+      release();
+      if (media.matches) return;
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
+    };
+    sync();
+    media.addEventListener("change", sync);
     return () => {
+      media.removeEventListener("change", sync);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("touchmove", onTouchMove);
       release();

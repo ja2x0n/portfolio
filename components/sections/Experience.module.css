@@ -86,7 +86,7 @@
 }
 
 /* 가리킨 행만 남기고 같은 묶음의 나머지는 흐리게 한다. */
-@media (hover: hover) {
+@media (any-hover: hover) {
   .list:has(.row:hover) .row:not(:hover) {
     opacity: 0.36;
   }
@@ -104,6 +104,12 @@
   .rowLink:hover .rowArrow {
     color: var(--accent);
     translate: 2px -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row:hover {
+    translate: none;
   }
 }
 

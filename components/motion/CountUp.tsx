@@ -50,7 +50,6 @@ export default function CountUp({
     const match = value.match(NUMBER);
     const node = ref.current;
     if (!match || !node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const goal = Number(match[0]);
     const decimals = match[1] ? match[1].length - 1 : 0;
