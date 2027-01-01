@@ -129,7 +129,7 @@
 }
 
 /* 터치 기기에서는 호버 상태가 남지 않도록 마우스가 있을 때만 적용한다. */
-@media (hover: hover) {
+@media (any-hover: hover) {
   .button:hover::before {
     transform: translate(-50%, -50%) scale(1);
   }

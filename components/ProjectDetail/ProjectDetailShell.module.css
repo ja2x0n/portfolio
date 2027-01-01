@@ -112,7 +112,7 @@
   }
 }
 
-@media (min-width: 768px) and (hover: hover) {
+@media (min-width: 768px) and (any-hover: hover) {
   .peek:hover {
     opacity: 1;
     translate: var(--inward) 0;

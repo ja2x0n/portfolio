@@ -52,7 +52,7 @@
   stroke-linejoin: round;
 }
 
-/* 쓰는 동안에만 획을 감춘다. 속성이 없으면(SSR·모션 감소) 다 쓴 모양이다. */
+/* 쓰는 동안에만 획을 감춘다. 속성이 없으면(SSR·완료) 다 쓴 모양이다. */
 .signature[data-phase="wait"] path,
 .signature[data-phase="draw"] path {
   stroke-dasharray: 1.02 1.08;
@@ -144,7 +144,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (hover: hover) and (min-width: 768px) {
+@media (any-hover: hover) and (min-width: 768px) {
   .specs div::before {
     content: "";
     position: absolute;

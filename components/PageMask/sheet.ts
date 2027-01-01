@@ -27,6 +27,14 @@ export type Cover = { src: string; aspect: number };
 
 const OPEN_MS = 800;
 const CLOSE_MS = 700;
+const MOBILE_OPEN_MS = 520;
+const MOBILE_CLOSE_MS = 480;
+const MOBILE_OPEN_IMAGE_DELAY = 40;
+const MOBILE_OPEN_IMAGE_MS = 220;
+const MOBILE_CLOSE_IMAGE_MS = 200;
+const MOBILE_CLOSE_IMAGE_DELAY = MOBILE_CLOSE_MS - MOBILE_CLOSE_IMAGE_MS;
+const MOBILE_CLOSE_LAYER_MS = 160;
+const MOBILE_IMAGE_SCALE = 1.03;
 const SWITCH_MS = 850;
 const MOBILE_SWITCH_MS = 520;
 const SCRUB_BACK_MS = 550;
@@ -38,6 +46,7 @@ const LANDED = 0.7;
 const GAP = 24;
 const FADE_MS = 220;
 export const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const MOBILE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 const timing = (duration: number, delay = 0): KeyframeAnimationOptions => ({
   duration,
@@ -226,6 +235,27 @@ export function hide({ root, layer, veil, ...moving }: SheetElements) {
     el.removeAttribute("style");
 }
 
+/** 양옆 피킹 카드가 없는 좁은 패널(< 768px). PageMask.module.css 와 같은 기준이다. */
+const isCompactPanel = (peeks?: Peeks) =>
+  peeks !== undefined
+    ? !peeks.prev && !peeks.next
+    : window.matchMedia("(max-width: 767px)").matches;
+
+/** 모바일 좁은 패널에서는 이미지를 카드 원위치·원본 비율로 두고 중심 기준으로만 미세 확대한다. */
+function placeCardImage(image: HTMLImageElement, card: DOMRect, cover: Cover) {
+  const { left, top, width } = fit(card, cover.aspect);
+  const height = width / cover.aspect;
+  const dx = (width * (MOBILE_IMAGE_SCALE - 1)) / 2;
+  const dy = (height * (MOBILE_IMAGE_SCALE - 1)) / 2;
+  image.src = cover.src;
+  image.style.width = `${width}px`;
+  image.style.height = `${height}px`;
+  return {
+    rest: `translate3d(${left}px, ${top}px, 0) scale(1)`,
+    scaled: `translate3d(${left - dx}px, ${top - dy}px, 0) scale(${MOBILE_IMAGE_SCALE})`,
+  };
+}
+
 /** 카드 자리에서 패널까지 커지며 이미지가 패널 바탕으로 녹아든다. */
 export function grow(
   els: SheetElements,
@@ -236,6 +266,38 @@ export function grow(
   peeks: Peeks,
 ) {
   els.root.setAttribute("data-on", "");
+  if (isCompactPanel(peeks)) {
+    const box = els.sheet.getBoundingClientRect();
+    const radius = panelRadius();
+    const { rest, scaled } = placeCardImage(els.image, card, cover);
+    const sheetTiming: KeyframeAnimationOptions = {
+      duration: MOBILE_OPEN_MS,
+      easing: MOBILE_EASE,
+      fill: "both",
+    };
+    els.veil.animate([{ opacity: 0 }, { opacity: 1 }], sheetTiming);
+    fade(els.sheet, 0, 1, 80);
+    els.image.animate(
+      [
+        { opacity: 1, transform: rest },
+        { opacity: 0, transform: scaled },
+      ],
+      {
+        duration: MOBILE_OPEN_IMAGE_MS,
+        delay: MOBILE_OPEN_IMAGE_DELAY,
+        easing: MOBILE_EASE,
+        fill: "both",
+      },
+    );
+    els.sheet.animate(
+      [
+        { clipPath: clip(card, box, radius) },
+        { clipPath: clip(panel, box, radius) },
+      ],
+      sheetTiming,
+    ).onfinish = done;
+    return;
+  }
   movePeeks(els, peeks, 1, OPEN_MS);
   fade(els.veil, 0, 1, OPEN_MS);
   // 실제 카드는 휜 면이라 평평한 덮개가 갑자기 나타나지 않게 짧게 겹친다.
@@ -263,8 +325,15 @@ export function coverPanel(
     els.sheet.getBoundingClientRect(),
     panelRadius(),
   );
-  els.image.style.transform = lay(els.image, panel, cover)(panel);
-  fade(els.image, 1, 1, 0);
+  if (isCompactPanel(peeks)) {
+    // 모바일 좁은 패널에서는 4.4배 확대 이미지가 번쩍이지 않게 단색 시트로만 덮는다.
+    els.image.getAnimations().forEach((a) => a.cancel());
+    els.image.src = cover.src;
+    els.image.style.opacity = "0";
+  } else {
+    els.image.style.transform = lay(els.image, panel, cover)(panel);
+    fade(els.image, 1, 1, 0);
+  }
   // 닫기를 누른 화면에는 뒤 바탕이 이미 있다. 덮개만 떠오른다.
   fade(els.veil, 0, ms ? 0 : 1, 0);
   return fade(els.sheet, ms ? 0 : 1, 1, ms);
@@ -281,6 +350,40 @@ export function shrink(
 ) {
   if (!card) {
     fade(els.layer, 1, 0, 320).onfinish = done;
+    return;
+  }
+  if (isCompactPanel(peeks)) {
+    const box = els.sheet.getBoundingClientRect();
+    const radius = panelRadius();
+    const { rest, scaled } = placeCardImage(els.image, card, cover);
+    const sheetTiming: KeyframeAnimationOptions = {
+      duration: MOBILE_CLOSE_MS,
+      easing: MOBILE_EASE,
+      fill: "both",
+    };
+    els.veil.animate([{ opacity: 1 }, { opacity: 0 }], sheetTiming);
+    els.image.getAnimations().forEach((a) => a.cancel());
+    els.image.animate(
+      [
+        { opacity: 0, transform: scaled },
+        { opacity: 1, transform: rest },
+      ],
+      {
+        duration: MOBILE_CLOSE_IMAGE_MS,
+        delay: MOBILE_CLOSE_IMAGE_DELAY,
+        easing: MOBILE_EASE,
+        fill: "both",
+      },
+    );
+    els.sheet.animate(
+      [
+        { clipPath: clip(panel, box, radius) },
+        { clipPath: clip(card, box, radius) },
+      ],
+      sheetTiming,
+    ).onfinish = () => {
+      fade(els.layer, 1, 0, MOBILE_CLOSE_LAYER_MS).onfinish = done;
+    };
     return;
   }
   movePeeks(els, peeks, -1, CLOSE_MS);

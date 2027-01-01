@@ -31,9 +31,11 @@
   padding-inline: var(--content-inline);
 }
 
-/* 휴대폰 가로처럼 아주 낮은 화면은 한 화면에 담기지 않는다. */
+/* 휴대폰·태블릿 터치·모션 감소·낮은 화면은 HeroScrollStage 와 함께 일반 흐름으로 둔다. */
 @media (prefers-reduced-motion: reduce),
-  (max-width: 1023px) and (max-height: 599px) {
+  (max-width: 767px),
+  (max-width: 1023px) and (max-height: 599px),
+  (max-width: 1023px) and (pointer: coarse) {
   .hero {
     height: auto;
     min-height: 100svh;
