@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type RefObject,
 } from "react";
 import { FluidEngine, type FluidAssetUrls } from "./fluidEngine";
@@ -13,14 +12,6 @@ export type FluidRenderStatus = "loading" | "webgl" | "fallback";
 /** 이보다 적게 움직이고 떼면 클릭·탭으로 본다. */
 const TAP_SLOP_PX = 10;
 
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-function subscribeReduced(onChange: () => void) {
-  const query = matchMedia(REDUCED);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
 export function useFluidCharacter(
   containerRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
@@ -29,17 +20,12 @@ export function useFluidCharacter(
 ): { mode: FluidRenderStatus; toggleWash: () => void } {
   const engineRef = useRef<FluidEngine | null>(null);
   const toggleWash = useCallback(() => engineRef.current?.toggleWash(), []);
-  const reduced = useSyncExternalStore(
-    subscribeReduced,
-    () => matchMedia(REDUCED).matches,
-    () => false,
-  );
   const [status, setStatus] = useState<FluidRenderStatus>("loading");
 
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (reduced || !container || !canvas) return;
+    if (!container || !canvas) return;
 
     const abort = new AbortController();
     const { signal } = abort;
@@ -175,15 +161,7 @@ export function useFluidCharacter(
       engine?.dispose();
       engineRef.current = null;
     };
-  }, [
-    containerRef,
-    canvasRef,
-    baseSrc,
-    paintSrc,
-    depthSrc,
-    reduced,
-    onRevealedChange,
-  ]);
+  }, [containerRef, canvasRef, baseSrc, paintSrc, depthSrc, onRevealedChange]);
 
-  return { mode: reduced ? "fallback" : status, toggleWash };
+  return { mode: status, toggleWash };
 }

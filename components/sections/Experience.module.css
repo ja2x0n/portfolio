@@ -107,12 +107,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .row:hover {
-    translate: none;
-  }
-}
-
 .period {
   color: var(--muted);
   font-size: var(--text-sm);

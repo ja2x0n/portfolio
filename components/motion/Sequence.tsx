@@ -29,7 +29,6 @@ export default function Sequence({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let gone = false;
 
     const stop = () => {

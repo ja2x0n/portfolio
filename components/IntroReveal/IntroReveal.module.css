@@ -107,9 +107,3 @@
   opacity: 0;
   transform: translateY(-16px);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .curtain {
-    display: none !important;
-  }
-}

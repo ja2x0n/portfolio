@@ -46,8 +46,6 @@ const here = () => location.pathname.slice(basePath.length);
 const slugOf = (path: string) =>
   path.match(/^\/\w+\/projects\/([^/]+)\/?$/)?.[1];
 const isHome = (path: string) => /^\/\w+\/?$/.test(path);
-const reduced = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const panelContent = () =>
   document.querySelector<HTMLElement>("[data-panel-content]");
@@ -202,7 +200,6 @@ export default function PageMask() {
       const hash = memory.homeY === null ? "#projects" : "";
       router.push(`/${here().split("/")[1]}/${hash}`, { scroll: false });
     };
-    if (reduced()) return go();
     leaving.current = coverPanel(
       elements(),
       panelRect(),
@@ -234,7 +231,6 @@ export default function PageMask() {
     if (!slug) return;
     const scrub = drag.current?.state ?? null;
     drag.current = null;
-    if (reduced()) return router.push(path, { scroll: false });
 
     // 끌다 놓은 자세는 startP 로 이어지고, 누른 카드는 호버된 모습 그대로 잇는다.
     const peek = document.querySelector(
@@ -314,8 +310,6 @@ export default function PageMask() {
       memory.homeY = scrollY;
       memory.clicked = true;
     }
-    // 모션을 줄이는 설정에서는 Link 가 그냥 이동한다.
-    if (reduced()) return;
 
     e.preventDefault();
     begin("open");
@@ -358,7 +352,7 @@ export default function PageMask() {
     const target = e.target as Element;
     onBackdrop.current = target.matches("[data-backdrop-close]");
     if (e.button !== 0 || !e.isPrimary) return;
-    if (busy.current !== "idle" || reduced() || !slugOf(here())) return;
+    if (busy.current !== "idle" || !slugOf(here())) return;
     if (
       !target.closest("[data-detail-sheet]") ||
       target.closest("a, button, input, textarea, select, [data-no-scrub]") ||
@@ -532,19 +526,14 @@ export default function PageMask() {
     memory.panel = null;
     const target = memory.restore ? (memory.homeY ?? "#projects") : null;
     memory.restore = false;
-    const still = reduced();
-    if (still) reset();
-    else {
-      begin("close");
-      coverPanel(elements(), panelRect(), coverOf(from), 0, peekRects());
-    }
+    begin("close");
+    coverPanel(elements(), panelRect(), coverOf(from), 0, peekRects());
     if (target !== null) jump(target);
 
     // 두 프레임 뒤에는 SmoothScroll 이 새 문서 높이를 쟀고 카드도 자리를 잡았다.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
         if (target !== null) scrollToTarget(target, { immediate: true });
-        if (still) return;
         const to =
           cardRect(from) ??
           visibleRect(`a[data-mask][href*="/projects/${from}"]`);

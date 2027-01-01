@@ -11,11 +11,11 @@ const { strokes } = computeStrokeTimings(SIGNATURE);
 
 /** 데스크톱 크로스페이드에서 HeroScrollStage 의 opacity 0.9s(지연 0.45s) 뒤 글자가 또렷해지는 때다. */
 const LEAD_MS = 700;
-/** 일반 문서 흐름(모바일·모션 감소)에서는 About 이 바로 보이므로 짧게 기다린다. */
+/** 일반 문서 흐름(모바일·순수 터치 태블릿·낮은 화면)에서는 About 이 바로 보이므로 짧게 기다린다. */
 const FLOW_LEAD_MS = 220;
 /** HeroScrollStage 의 FLOW 와 같은 조건이다. */
 const FLOW =
-  "(prefers-reduced-motion: reduce), (max-width: 767px), (max-width: 1023px) and (max-height: 599px), (max-width: 1023px) and (pointer: coarse)";
+  "(max-width: 767px), (max-width: 1023px) and (max-height: 599px), (max-width: 1023px) and (pointer: coarse) and (not (any-pointer: fine))";
 
 /**
  * 문장 옆의 서명. 화면에 들어오면 획 순서대로 한 번 써 내려간다.

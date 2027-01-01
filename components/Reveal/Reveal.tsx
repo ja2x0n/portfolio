@@ -11,8 +11,7 @@ type Props = {
 /** 화면에 들어올 때 한 번만 아래에서 떠오르며 나타난다. */
 export default function Reveal({ children, delay = 0 }: Props) {
   return (
-    // 모션 감소 설정이면 이동은 빼고 투명도만 바뀐다.
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}

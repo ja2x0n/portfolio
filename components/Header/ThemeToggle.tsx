@@ -23,8 +23,7 @@ export default function ThemeToggle() {
   const dark = mounted && resolvedTheme === "dark";
 
   const toggle = (next: string) => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !document.startViewTransition) return setTheme(next);
+    if (!document.startViewTransition) return setTheme(next);
     // 화면 전체를 교차 전환한다. 전환 안에서 테마 속성이 바로 바뀌어야 하므로 flushSync를 쓴다.
     document.startViewTransition(() => flushSync(() => setTheme(next)));
   };

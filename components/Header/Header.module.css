@@ -387,12 +387,3 @@
    */
   pointer-events: none;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .swap,
-  .icon,
-  .langMenu,
-  .langMenu > li {
-    animation: none;
-  }
-}
