@@ -3,8 +3,18 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { setPointerOrigin } from "@/components/pointerOrigin";
 import styles from "./ProjectList.module.css";
+
+/** 누르는 자리(44px)가 아니라 보이는 원(.slideIcon, 32px) 기준으로 시작점을 잡는다. */
+function setSlideOrigin(e: React.PointerEvent<HTMLButtonElement>) {
+  const icon = e.currentTarget.firstElementChild as HTMLElement | null;
+  if (!icon) return;
+  const rect = icon.getBoundingClientRect();
+  const x = Math.min(rect.width, Math.max(0, e.clientX - rect.left));
+  const y = Math.min(rect.height, Math.max(0, e.clientY - rect.top));
+  icon.style.setProperty("--x", `${x}px`);
+  icon.style.setProperty("--y", `${y}px`);
+}
 
 export type ThumbSlide = {
   src: string;
@@ -96,8 +106,8 @@ export default function ProjectThumbSlider({
           aria-label={prevLabel}
           data-slide-control="prev"
           onClick={(e) => move(e, -1)}
-          onPointerEnter={setPointerOrigin}
-          onPointerLeave={setPointerOrigin}
+          onPointerEnter={setSlideOrigin}
+          onPointerLeave={setSlideOrigin}
         >
           <span className={styles.slideIcon}>
             <ArrowLeft size={14} aria-hidden="true" />
@@ -111,8 +121,8 @@ export default function ProjectThumbSlider({
         aria-label={nextLabel}
         data-slide-control="next"
         onClick={(e) => move(e, 1)}
-        onPointerEnter={setPointerOrigin}
-        onPointerLeave={setPointerOrigin}
+        onPointerEnter={setSlideOrigin}
+        onPointerLeave={setSlideOrigin}
       >
         <span className={styles.slideIcon}>
           <ArrowRight size={14} aria-hidden="true" />

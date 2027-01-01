@@ -117,7 +117,7 @@
   top: var(--y, 50%);
   left: var(--x, 50%);
   z-index: -1;
-  width: 260%;
+  width: 320%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--foreground);
