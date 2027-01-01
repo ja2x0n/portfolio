@@ -4,8 +4,8 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/** 마우스가 있고 모션을 줄이지 않을 때만 관성 스크롤을 켠다. */
-const QUERY = "(any-pointer: fine) and (prefers-reduced-motion: no-preference)";
+/** 정밀 포인터(마우스·트랙패드)가 있을 때만 관성 스크롤을 켠다. */
+const QUERY = "(any-pointer: fine)";
 
 let lenis: Lenis | null = null;
 
@@ -40,7 +40,7 @@ export function scrollToTarget(
     );
     top += element.getBoundingClientRect().top + scrollY - (padding || 0);
   }
-  // "smooth" 를 적지 않아야 모션 감소의 scroll-behavior: auto 가 지켜진다.
+  // "auto" 는 html 의 scroll-behavior: smooth 를 따르고, immediate 일 때만 즉시 이동한다.
   window.scrollTo({ top, behavior: immediate ? "instant" : "auto" });
 }
 

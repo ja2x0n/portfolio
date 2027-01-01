@@ -6,7 +6,7 @@ import styles from "./HeroScrollStage.module.css";
 
 /** 겹치지 않고 위아래로 흘려보내는 환경. module.css 의 @media 와 같아야 한다. */
 const FLOW =
-  "(prefers-reduced-motion: reduce), (max-width: 767px), (max-width: 1023px) and (max-height: 599px), (max-width: 1023px) and (pointer: coarse)";
+  "(max-width: 767px), (max-width: 1023px) and (max-height: 599px), (max-width: 1023px) and (pointer: coarse) and (not (any-pointer: fine))";
 
 /** 맨 위나 멈춤 자리에서 화면 높이의 이만큼 벗어나면 바뀐다. */
 const SWAP_AT = 0.04;

@@ -148,9 +148,3 @@
     left: -25px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .peek {
-    transition: none;
-  }
-}

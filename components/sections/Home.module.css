@@ -378,13 +378,3 @@
 .char:nth-child(4n)::before {
   background: color-mix(in srgb, #fb7185 20%, var(--background));
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .meta,
-  .line > span,
-  .message,
-  .actions,
-  :global(html[data-intro]:not([data-intro="pending"])) .figure {
-    animation: none;
-  }
-}

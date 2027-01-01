@@ -99,8 +99,7 @@ export function ScrollProgressRing({
   }, []);
 
   const toTop = () => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scroller()?.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
+    scroller()?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const count = `${pad(currentIndex + 1)} / ${pad(total)}`;

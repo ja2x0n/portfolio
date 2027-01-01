@@ -6,8 +6,7 @@ import { projects } from "@/content/projects";
 import { basePath } from "@/content/site";
 import styles from "./CursorLogo.module.css";
 
-const QUERY =
-  "(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)";
+const QUERY = "(any-hover: hover) and (any-pointer: fine)";
 /** 포인터에서 띄우는 거리와, 화면 끝에서 잘리지 않게 남기는 폭(px) */
 const OFFSET = 16;
 const EDGE = 64;

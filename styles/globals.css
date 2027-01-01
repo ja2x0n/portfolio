@@ -87,17 +87,6 @@ img {
   animation-timing-function: ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none !important;
-  }
-}
-
 /* 마지막 줄에 짧은 조각만 남지 않게 줄 길이를 고르게 나눈다. */
 h1,
 h2,

@@ -1,9 +1,9 @@
-/* 터치와 모션 감소에서는 만들지 않는다. 헤더(50)와 PageMask(60)보다 아래에 둔다. */
+/* 터치 전용 환경에서는 만들지 않는다. 헤더(50)와 PageMask(60)보다 아래에 둔다. */
 .box {
   display: none;
 }
 
-@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (any-hover: hover) and (any-pointer: fine) {
   .box {
     position: fixed;
     top: 0;
